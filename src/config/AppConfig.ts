@@ -11,6 +11,9 @@ export class AppConfig {
   public readonly geminiApiKey: string;
   public readonly groqApiKey: string;
   public readonly notificationLogPath: string;
+  public readonly adminName: string;
+  public readonly adminEmail: string;
+  public readonly adminPassword: string;
 
   private constructor(values: {
     databasePath: string;
@@ -19,6 +22,9 @@ export class AppConfig {
     geminiApiKey: string;
     groqApiKey: string;
     notificationLogPath: string;
+    adminName: string;
+    adminEmail: string;
+    adminPassword: string;
   }) {
     this.databasePath = values.databasePath;
     this.sessionTimeoutMinutes = values.sessionTimeoutMinutes;
@@ -26,6 +32,9 @@ export class AppConfig {
     this.geminiApiKey = values.geminiApiKey;
     this.groqApiKey = values.groqApiKey;
     this.notificationLogPath = values.notificationLogPath;
+    this.adminName = values.adminName;
+    this.adminEmail = values.adminEmail;
+    this.adminPassword = values.adminPassword;
   }
 
   public static load(environment: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -50,7 +59,17 @@ export class AppConfig {
         environment.NOTIFICATION_LOG_PATH,
         "logs/notifications.log"
       ),
+      adminName: AppConfig.readText(environment.ADMIN_NAME, "System Admin"),
+      adminEmail: AppConfig.readText(
+        environment.ADMIN_EMAIL,
+        "admin@spamscam.local"
+      ).toLowerCase(),
+      adminPassword: AppConfig.readText(environment.ADMIN_PASSWORD, "Admin1234"),
     });
+  }
+
+  private static readText(value: string | undefined, fallback: string): string {
+    return value && value.trim().length > 0 ? value.trim() : fallback;
   }
 
   private static readPath(value: string | undefined, fallback: string): string {

@@ -1,19 +1,39 @@
-import { AppConfig } from "../../src/config/AppConfig";
-import { SqliteDatabase } from "../../src/repositories/SqliteDatabase";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
+import { ConsolePrompt } from "../../src/ui/ConsolePrompt";
+import { AuthTestContext } from "../helpers/AuthTestContext";
+
+class ScriptedPrompt implements ConsolePrompt {
+  public constructor(private readonly answers: string[]) {}
+
+  public async ask(): Promise<string> {
+    return this.answers.shift() ?? "3";
+  }
+
+  public close(): void {}
+
+  public hasEnded(): boolean {
+    return false;
+  }
+}
 
 describe("ConsoleApp", () => {
-  it("opens the database, prints the startup banner, and closes cleanly", () => {
-    const config = AppConfig.load({ DATABASE_PATH: ":memory:" });
-    const database = new SqliteDatabase(":memory:");
-    const consoleApp = new ConsoleApp(config, database);
+  it("shows the main menu and exits when the user chooses 3", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = new ConsoleApp(
+      context.database,
+      new ScriptedPrompt(["3"]),
+      context.authService,
+      context.sessions,
+      context.userManagement
+    );
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    consoleApp.start();
+    await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("SPAM & SCAM DETECTION SYSTEM");
-    expect(logSpy).toHaveBeenCalledWith("Project setup is complete.");
-    expect(database.isOpen()).toBe(false);
+    expect(logSpy).toHaveBeenCalledWith("1. Login");
+    expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
+    expect(logSpy).toHaveBeenCalledWith("3. Exit");
+    expect(logSpy).toHaveBeenCalledWith("Goodbye.");
 
     logSpy.mockRestore();
   });

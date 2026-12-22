@@ -1,22 +1,42 @@
 import { AppConfig } from "./config/AppConfig";
 import { AppError } from "./errors/AppError";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
+import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
+import { AuthService } from "./services/AuthService";
+import { SessionService } from "./services/SessionService";
+import { UserManagementService } from "./services/UserManagementService";
 import { ConsoleApp } from "./ui/ConsoleApp";
+import { ReadlinePrompt } from "./ui/ConsolePrompt";
+import { PasswordHasher } from "./utils/PasswordHasher";
 
-function startApplication(): void {
+async function startApplication(): Promise<void> {
   const config = AppConfig.load();
   const database = new SqliteDatabase(config.databasePath);
-  const consoleApp = new ConsoleApp(config, database);
-  consoleApp.start();
+  const users = new SqliteUserRepository(database);
+  const sessions = new SessionService(config.sessionTimeoutMinutes);
+  const authService = new AuthService(
+    users,
+    new PasswordHasher(),
+    sessions,
+    config
+  );
+  const userManagement = new UserManagementService(users, sessions);
+  const consoleApp = new ConsoleApp(
+    database,
+    new ReadlinePrompt(),
+    authService,
+    sessions,
+    userManagement
+  );
+
+  await consoleApp.start();
 }
 
-try {
-  startApplication();
-} catch (error) {
+startApplication().catch((error: unknown) => {
   const message =
     error instanceof AppError
       ? error.message
       : "The application failed to start.";
   console.error(message);
   process.exitCode = 1;
-}
+});
