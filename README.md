@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is authentication: sign up, login, roles, sessions, and profile management.
+This repository is built one feature at a time. The current branch is blacklist and whitelist management.
 
 ## Requirements
 
@@ -45,6 +45,8 @@ Main menu:
 2. Sign Up
 3. Exit
 
+Admin can manage users, the blacklist, and the whitelist. Analysts can add and view blacklist entries.
+
 ## Test
 
 ```bash
@@ -70,4 +72,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Authentication is complete. The next feature is blacklist and whitelist.
+Blacklist and whitelist management is complete. The next feature is the rule engine.

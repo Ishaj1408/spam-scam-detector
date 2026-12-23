@@ -25,6 +25,17 @@ export class SchemaInitializer {
         name TEXT PRIMARY KEY,
         next_value INTEGER NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS source_lists (
+        id TEXT PRIMARY KEY,
+        list_kind TEXT NOT NULL,
+        source_type TEXT NOT NULL,
+        value TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        added_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE (list_kind, source_type, value)
+      );
     `);
 
     this.database
@@ -40,6 +51,14 @@ export class SchemaInitializer {
       .prepare(
         `INSERT OR IGNORE INTO id_counters (name, next_value)
          VALUES ('user', 1001)`
+      )
+      .run();
+
+    this.database
+      .getConnection()
+      .prepare(
+        `INSERT OR IGNORE INTO id_counters (name, next_value)
+         VALUES ('source_list', 1001)`
       )
       .run();
   }
