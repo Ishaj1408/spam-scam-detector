@@ -1,11 +1,13 @@
-import { AuthService } from "../services/AuthService";
-import { SessionService } from "../services/SessionService";
-import { UserManagementService } from "../services/UserManagementService";
-import { SourceListService } from "../services/SourceListService";
 import { SchemaInitializer } from "../repositories/SchemaInitializer";
 import { SqliteDatabase } from "../repositories/SqliteDatabase";
+import { AuthService } from "../services/AuthService";
+import { DetectionService } from "../services/DetectionService";
+import { SessionService } from "../services/SessionService";
+import { SourceListService } from "../services/SourceListService";
+import { UserManagementService } from "../services/UserManagementService";
 import { AuthScreens } from "./AuthScreens";
 import { ConsolePrompt } from "./ConsolePrompt";
+import { DetectionScreens } from "./DetectionScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
 
@@ -16,7 +18,8 @@ export class ConsoleApp {
     private readonly authService: AuthService,
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
-    private readonly sourceLists: SourceListService
+    private readonly sourceLists: SourceListService,
+    private readonly detectionService: DetectionService
   ) {}
 
   public async start(): Promise<void> {
@@ -30,7 +33,8 @@ export class ConsoleApp {
       this.authService,
       this.sessions,
       this.userManagement,
-      new SourceListScreens(this.prompt, this.sourceLists)
+      new SourceListScreens(this.prompt, this.sourceLists),
+      new DetectionScreens(this.prompt, this.detectionService)
     );
 
     let keepRunning = true;

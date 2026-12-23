@@ -1,9 +1,11 @@
 import { AppConfig } from "./config/AppConfig";
+import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
 import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AuthService } from "./services/AuthService";
+import { DetectionService } from "./services/DetectionService";
 import { SessionService } from "./services/SessionService";
 import { SourceListService } from "./services/SourceListService";
 import { UserManagementService } from "./services/UserManagementService";
@@ -27,13 +29,15 @@ async function startApplication(): Promise<void> {
     new SqliteSourceListRepository(database),
     sessions
   );
+  const detectionService = new DetectionService(loadRuleConfig(), sourceLists);
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
     authService,
     sessions,
     userManagement,
-    sourceLists
+    sourceLists,
+    detectionService
   );
 
   await consoleApp.start();
