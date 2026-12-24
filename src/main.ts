@@ -7,6 +7,7 @@ import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AuthService } from "./services/AuthService";
 import { DetectionService } from "./services/DetectionService";
 import { EmailCheckService } from "./services/EmailCheckService";
+import { MessageCheckService } from "./services/MessageCheckService";
 import { SessionService } from "./services/SessionService";
 import { SourceListService } from "./services/SourceListService";
 import { UserManagementService } from "./services/UserManagementService";
@@ -32,6 +33,7 @@ async function startApplication(): Promise<void> {
   );
   const detectionService = new DetectionService(loadRuleConfig(), sourceLists);
   const emailCheckService = new EmailCheckService(detectionService);
+  const messageCheckService = new MessageCheckService(detectionService);
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
@@ -40,7 +42,8 @@ async function startApplication(): Promise<void> {
     userManagement,
     sourceLists,
     detectionService,
-    emailCheckService
+    emailCheckService,
+    messageCheckService
   );
 
   await consoleApp.start();

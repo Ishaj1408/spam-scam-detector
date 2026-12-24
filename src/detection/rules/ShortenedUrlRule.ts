@@ -4,7 +4,7 @@ import { CheckInput } from "../../models/CheckInput";
 import { InputType } from "../../models/InputType";
 import { LookupResult } from "../../models/LookupResult";
 import { RuleHit } from "../../models/RuleHit";
-import { extractUrlHost, extractUrls } from "../../utils/TextExtractors";
+import { extractUrlHost, urlsFromInput } from "../../utils/TextExtractors";
 
 export class ShortenedUrlRule implements IDetectionRule {
   public readonly id = "shortened-url";
@@ -20,10 +20,7 @@ export class ShortenedUrlRule implements IDetectionRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const urls =
-      input.inputType === InputType.Url
-        ? [input.url]
-        : extractUrls(`${input.subject} ${input.body}`);
+    const urls = urlsFromInput(input);
     const shortenedUrl = urls.find((url) =>
       this.config.urlShorteners.includes(extractUrlHost(url))
     );

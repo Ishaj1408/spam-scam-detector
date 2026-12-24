@@ -3,6 +3,7 @@ import { InputType } from "../models/InputType";
 import { DetectionService } from "../services/DetectionService";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { EmailCheckScreens } from "./EmailCheckScreens";
+import { MessageCheckScreens } from "./MessageCheckScreens";
 import { ResultPrinter } from "./ResultPrinter";
 
 export class DetectionScreens {
@@ -10,12 +11,18 @@ export class DetectionScreens {
     private readonly prompt: ConsolePrompt,
     private readonly detectionService: DetectionService,
     private readonly emailCheckScreens: EmailCheckScreens,
+    private readonly messageCheckScreens: MessageCheckScreens,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
   public async runCheck(inputType: InputType): Promise<void> {
     if (inputType === InputType.Email) {
       await this.emailCheckScreens.checkEmail();
+      return;
+    }
+
+    if (inputType === InputType.Message) {
+      await this.messageCheckScreens.checkMessage();
       return;
     }
 
@@ -41,11 +48,6 @@ export class DetectionScreens {
   }
 
   private async readInput(inputType: InputType): Promise<CheckInput> {
-    if (inputType === InputType.Message) {
-      const body = await this.prompt.ask("Enter Message: ");
-      return new CheckInput(InputType.Message, "", "", body);
-    }
-
     if (inputType === InputType.Phone) {
       const phoneNumber = await this.prompt.ask("Enter Number: ");
       return new CheckInput(InputType.Phone, "", "", "", [], phoneNumber);

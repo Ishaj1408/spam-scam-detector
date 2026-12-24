@@ -4,19 +4,23 @@ import { CheckInput } from "../../models/CheckInput";
 import { InputType } from "../../models/InputType";
 import { LookupResult } from "../../models/LookupResult";
 import { RuleHit } from "../../models/RuleHit";
-import { extractUrlHost } from "../../utils/TextExtractors";
+import { extractUrlHost, urlsFromInput } from "../../utils/TextExtractors";
 
 abstract class UrlRule implements IDetectionRule {
   public abstract readonly id: string;
 
   public appliesTo(inputType: InputType): boolean {
-    return inputType === InputType.Url;
+    return inputType === InputType.Url || inputType === InputType.Message;
   }
 
   public abstract evaluate(input: CheckInput): LookupResult<RuleHit>;
 
-  protected hostOf(input: CheckInput): string {
-    return extractUrlHost(input.url);
+  protected urlsOf(input: CheckInput): string[] {
+    return urlsFromInput(input);
+  }
+
+  protected hostOf(url: string): string {
+    return extractUrlHost(url);
   }
 }
 
@@ -28,8 +32,10 @@ export class IpBasedUrlRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.hostOf(input);
-    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+    const host = this.urlsOf(input)
+      .map((url) => this.hostOf(url))
+      .find((value) => /^\d{1,3}(\.\d{1,3}){3}$/.test(value));
+    if (!host) {
       return LookupResult.miss();
     }
 
@@ -47,9 +53,10 @@ export class SuspiciousTldRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.hostOf(input);
-    const tld = host.split(".").pop() ?? "";
-    if (!this.config.suspiciousTlds.includes(tld)) {
+    const tld = this.urlsOf(input)
+      .map((url) => this.hostOf(url).split(".").pop() ?? "")
+      .find((value) => this.config.suspiciousTlds.includes(value));
+    if (!tld) {
       return LookupResult.miss();
     }
 
@@ -67,7 +74,10 @@ export class InsecureHttpRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    if (!input.url.toLowerCase().startsWith("http://")) {
+    const insecureUrl = this.urlsOf(input).find((url) =>
+      url.toLowerCase().startsWith("http://")
+    );
+    if (!insecureUrl) {
       return LookupResult.miss();
     }
 
@@ -76,7 +86,7 @@ export class InsecureHttpRule extends UrlRule {
         this.id,
         "Insecure HTTP URL",
         this.config.weights.insecureHttp,
-        input.url
+        insecureUrl
       )
     );
   }
@@ -90,9 +100,10 @@ export class ExcessiveSubdomainRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.hostOf(input);
-    const subdomainCount = Math.max(host.split(".").length - 2, 0);
-    if (subdomainCount <= this.config.maxSubdomains) {
+    const host = this.urlsOf(input)
+      .map((url) => this.hostOf(url))
+      .find((value) => Math.max(value.split(".").length - 2, 0) > this.config.maxSubdomains);
+    if (!host) {
       return LookupResult.miss();
     }
 

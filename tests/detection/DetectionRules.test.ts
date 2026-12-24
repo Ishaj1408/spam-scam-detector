@@ -113,7 +113,14 @@ describe("Detection rules", () => {
     );
     expect(emailRuleIds).not.toContain("otp-request");
     expect(messageRuleIds).toEqual(
-      expect.arrayContaining(["lottery-language", "otp-request", "impersonation"])
+      expect.arrayContaining([
+        "lottery-language",
+        "otp-request",
+        "impersonation",
+        "shortened-url",
+        "lookalike-domain",
+        "blacklisted-source",
+      ])
     );
     expect(phoneRuleIds).toEqual(
       expect.arrayContaining(["blacklisted-source", "invalid-phone"])

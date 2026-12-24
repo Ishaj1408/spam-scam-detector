@@ -3,6 +3,7 @@ import { SqliteDatabase } from "../repositories/SqliteDatabase";
 import { AuthService } from "../services/AuthService";
 import { DetectionService } from "../services/DetectionService";
 import { EmailCheckService } from "../services/EmailCheckService";
+import { MessageCheckService } from "../services/MessageCheckService";
 import { SessionService } from "../services/SessionService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
@@ -10,6 +11,7 @@ import { AuthScreens } from "./AuthScreens";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
+import { MessageCheckScreens } from "./MessageCheckScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
 
@@ -22,7 +24,8 @@ export class ConsoleApp {
     private readonly userManagement: UserManagementService,
     private readonly sourceLists: SourceListService,
     private readonly detectionService: DetectionService,
-    private readonly emailCheckService: EmailCheckService
+    private readonly emailCheckService: EmailCheckService,
+    private readonly messageCheckService: MessageCheckService
   ) {}
 
   public async start(): Promise<void> {
@@ -35,6 +38,10 @@ export class ConsoleApp {
       this.prompt,
       this.emailCheckService
     );
+    const messageCheckScreens = new MessageCheckScreens(
+      this.prompt,
+      this.messageCheckService
+    );
     const roleMenu = new RoleMenu(
       this.prompt,
       this.authService,
@@ -44,9 +51,11 @@ export class ConsoleApp {
       new DetectionScreens(
         this.prompt,
         this.detectionService,
-        emailCheckScreens
+        emailCheckScreens,
+        messageCheckScreens
       ),
-      emailCheckScreens
+      emailCheckScreens,
+      messageCheckScreens
     );
 
     let keepRunning = true;
