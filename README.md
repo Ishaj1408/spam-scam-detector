@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is the rule engine: weighted scoring, verdicts, and explainable triggered rules.
+This repository is built one feature at a time. The current branch is Check Email: sender, subject, body, attachments, extracted links, and email-specific rules.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, users and analysts can run checks. The rule engine prints a score, verdict, and triggered rules.
+After login, users and analysts can choose Check Email. The app validates the sender, extracts links, and prints a score, verdict, and triggered rules.
 
 ## Test
 
@@ -74,4 +74,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-The rule engine is complete. The next feature is Check Email.
+Check Email is complete. The next feature is Check Message.

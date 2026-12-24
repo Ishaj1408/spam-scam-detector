@@ -19,12 +19,20 @@ export class SuspiciousKeywordRule implements IDetectionRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    if (!containsKeyword(input.combinedText(), this.keywords)) {
+    if (!containsKeyword(this.searchText(input), this.keywords)) {
       return LookupResult.miss();
     }
 
     return LookupResult.hit(
       new RuleHit(this.id, this.ruleName, this.points, this.ruleName)
     );
+  }
+
+  private searchText(input: CheckInput): string {
+    if (input.inputType === InputType.Email) {
+      return `${input.subject} ${input.body}`;
+    }
+
+    return input.combinedText();
   }
 }

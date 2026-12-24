@@ -1,19 +1,27 @@
 import { CheckInput } from "../models/CheckInput";
-import { DetectionResult } from "../models/DetectionResult";
 import { InputType } from "../models/InputType";
 import { DetectionService } from "../services/DetectionService";
 import { ConsolePrompt } from "./ConsolePrompt";
+import { EmailCheckScreens } from "./EmailCheckScreens";
+import { ResultPrinter } from "./ResultPrinter";
 
 export class DetectionScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
-    private readonly detectionService: DetectionService
+    private readonly detectionService: DetectionService,
+    private readonly emailCheckScreens: EmailCheckScreens,
+    private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
   public async runCheck(inputType: InputType): Promise<void> {
+    if (inputType === InputType.Email) {
+      await this.emailCheckScreens.checkEmail();
+      return;
+    }
+
     const input = await this.readInput(inputType);
     const result = this.detectionService.detect(input);
-    this.printResult(result);
+    this.resultPrinter.print(result);
   }
 
   public async runSelectedCheck(): Promise<void> {
@@ -33,22 +41,6 @@ export class DetectionScreens {
   }
 
   private async readInput(inputType: InputType): Promise<CheckInput> {
-    if (inputType === InputType.Email) {
-      const sender = await this.prompt.ask("Enter Sender: ");
-      const subject = await this.prompt.ask("Enter Subject: ");
-      const body = await this.prompt.ask("Enter Body: ");
-      const attachments = await this.prompt.ask(
-        "Enter attachment names separated by commas: "
-      );
-      return new CheckInput(
-        InputType.Email,
-        sender,
-        subject,
-        body,
-        this.splitAttachments(attachments)
-      );
-    }
-
     if (inputType === InputType.Message) {
       const body = await this.prompt.ask("Enter Message: ");
       return new CheckInput(InputType.Message, "", "", body);
@@ -66,31 +58,6 @@ export class DetectionScreens {
 
     const paymentId = await this.prompt.ask("Enter Payment ID: ");
     return new CheckInput(InputType.PaymentId, "", "", "", [], "", "", paymentId);
-  }
-
-  private printResult(result: DetectionResult): void {
-    console.log("Analyzing...");
-    console.log(`Risk Score : ${result.score} / 100`);
-    console.log(`Verdict    : ${result.verdict}`);
-    console.log("Triggered Rules:");
-    if (result.triggeredRules.length === 0) {
-      console.log("None");
-    }
-    for (const rule of result.triggeredRules) {
-      const detail =
-        rule.detail !== "" && rule.detail !== rule.ruleName
-          ? ` (${rule.detail})`
-          : "";
-      console.log(`[+${rule.points}] ${rule.ruleName}${detail}`);
-    }
-    console.log(result.summary);
-  }
-
-  private splitAttachments(value: string): string[] {
-    return value
-      .split(",")
-      .map((name) => name.trim())
-      .filter((name) => name !== "");
   }
 
   private toInputType(choice: string): InputType | undefined {

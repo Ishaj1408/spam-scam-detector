@@ -27,6 +27,20 @@ describe("Detection rules", () => {
     expect(result.getValue().detail).toBe("paypa1 vs paypal");
   });
 
+  it("flags a shortened URL in the email subject", () => {
+    const result = new ShortenedUrlRule(config).evaluate(
+      new CheckInput(
+        InputType.Email,
+        "alerts@example.com",
+        "Open http://bit.ly/x9Kd",
+        "Please review this note."
+      )
+    );
+
+    expect(result.found).toBe(true);
+    expect(result.getValue().ruleName).toBe("Shortened URL detected");
+  });
+
   it("flags a shortened URL in the email body", () => {
     const result = new ShortenedUrlRule(config).evaluate(
       new CheckInput(

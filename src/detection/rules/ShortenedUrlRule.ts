@@ -21,7 +21,9 @@ export class ShortenedUrlRule implements IDetectionRule {
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
     const urls =
-      input.inputType === InputType.Url ? [input.url] : extractUrls(input.body);
+      input.inputType === InputType.Url
+        ? [input.url]
+        : extractUrls(`${input.subject} ${input.body}`);
     const shortenedUrl = urls.find((url) =>
       this.config.urlShorteners.includes(extractUrlHost(url))
     );

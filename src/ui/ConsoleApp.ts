@@ -2,12 +2,14 @@ import { SchemaInitializer } from "../repositories/SchemaInitializer";
 import { SqliteDatabase } from "../repositories/SqliteDatabase";
 import { AuthService } from "../services/AuthService";
 import { DetectionService } from "../services/DetectionService";
+import { EmailCheckService } from "../services/EmailCheckService";
 import { SessionService } from "../services/SessionService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
 import { AuthScreens } from "./AuthScreens";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
+import { EmailCheckScreens } from "./EmailCheckScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
 
@@ -19,7 +21,8 @@ export class ConsoleApp {
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
     private readonly sourceLists: SourceListService,
-    private readonly detectionService: DetectionService
+    private readonly detectionService: DetectionService,
+    private readonly emailCheckService: EmailCheckService
   ) {}
 
   public async start(): Promise<void> {
@@ -28,13 +31,22 @@ export class ConsoleApp {
     this.authService.ensureDefaultAdmin();
 
     const authScreens = new AuthScreens(this.prompt, this.authService);
+    const emailCheckScreens = new EmailCheckScreens(
+      this.prompt,
+      this.emailCheckService
+    );
     const roleMenu = new RoleMenu(
       this.prompt,
       this.authService,
       this.sessions,
       this.userManagement,
       new SourceListScreens(this.prompt, this.sourceLists),
-      new DetectionScreens(this.prompt, this.detectionService)
+      new DetectionScreens(
+        this.prompt,
+        this.detectionService,
+        emailCheckScreens
+      ),
+      emailCheckScreens
     );
 
     let keepRunning = true;
