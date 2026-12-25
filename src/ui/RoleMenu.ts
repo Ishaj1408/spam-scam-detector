@@ -13,6 +13,7 @@ import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
 import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { AnalyticsScreens } from "./AnalyticsScreens";
+import { AdminConfigScreens } from "./AdminConfigScreens";
 import { AuditScreens } from "./AuditScreens";
 import { CheckHistoryScreens } from "./CheckHistoryScreens";
 import { ReportScreens } from "./ReportScreens";
@@ -34,7 +35,8 @@ export class RoleMenu {
     private readonly reportScreens: ReportScreens,
     private readonly analyticsScreens: AnalyticsScreens,
     private readonly checkHistoryScreens: CheckHistoryScreens,
-    private readonly auditScreens: AuditScreens
+    private readonly auditScreens: AuditScreens,
+    private readonly adminConfigScreens: AdminConfigScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -73,6 +75,10 @@ export class RoleMenu {
       console.log("5. Review Reports");
       console.log("6. Analytics");
       console.log("7. Audit Logs");
+      console.log("8. Admin Config");
+      console.log("9. View Profile");
+      console.log("10. Logout");
+      return;
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
@@ -93,14 +99,25 @@ export class RoleMenu {
 
   private async handleChoice(choice: string, user: UserProfile): Promise<boolean> {
     try {
-      if (choice === "9") {
+      if (
+        (user.role === UserRole.Admin && choice === "10") ||
+        (user.role !== UserRole.Admin && choice === "9")
+      ) {
         this.authService.logout();
         console.log("Logged out.");
         return false;
       }
 
-      if (choice === "8") {
+      if (
+        (user.role === UserRole.Admin && choice === "9") ||
+        (user.role !== UserRole.Admin && choice === "8")
+      ) {
         await this.showProfile();
+        return true;
+      }
+
+      if (user.role === UserRole.Admin && choice === "8") {
+        await this.adminConfigScreens.open();
         return true;
       }
 

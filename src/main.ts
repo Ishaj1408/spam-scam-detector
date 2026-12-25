@@ -1,7 +1,10 @@
 import { AiServiceFactory } from "./ai/AiServiceFactory";
+import { SwitchingAiService } from "./ai/SwitchingAiService";
 import { AppConfig } from "./config/AppConfig";
+import { RuntimeSettings } from "./config/RuntimeSettings";
 import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
+import { SqliteAdminSettingsRepository } from "./repositories/SqliteAdminSettingsRepository";
 import { SqliteAuditLogRepository } from "./repositories/SqliteAuditLogRepository";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
 import { SqliteDetectionCheckRepository } from "./repositories/SqliteDetectionCheckRepository";
@@ -11,6 +14,7 @@ import { SqliteReportCountRepository } from "./repositories/SqliteReportCountRep
 import { SqliteScamReportRepository } from "./repositories/SqliteScamReportRepository";
 import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
+import { AdminConfigService } from "./services/AdminConfigService";
 import { AnalyticsService } from "./services/AnalyticsService";
 import { AuditService } from "./services/AuditService";
 import { AuthService } from "./services/AuthService";
@@ -63,6 +67,16 @@ async function startApplication(): Promise<void> {
   const scamReports = new SqliteScamReportRepository(database);
   const notificationRepository = new SqliteNotificationRepository(database);
   const ruleConfig = loadRuleConfig();
+  const runtimeSettings = new RuntimeSettings(
+    ruleConfig,
+    config,
+    new SqliteAdminSettingsRepository(database)
+  );
+  const adminConfigService = new AdminConfigService(
+    runtimeSettings,
+    sessions,
+    auditService
+  );
   const notificationService = new NotificationService(
     new AlertPublisher([
       new ConsoleAlertService(notificationRepository),
@@ -81,7 +95,7 @@ async function startApplication(): Promise<void> {
     notificationService
   );
   const explanationService = new ExplanationService(
-    new AiServiceFactory().create(config),
+    new SwitchingAiService(() => runtimeSettings.currentAiService()),
     sessions,
     ruleConfig.thresholds,
     ruleConfig.maxAiScoreAdjustment,
@@ -146,7 +160,9 @@ async function startApplication(): Promise<void> {
     checkHistoryService,
     analyticsService,
     auditService,
-    dashboardService
+    dashboardService,
+    runtimeSettings,
+    adminConfigService
   );
 
   await consoleApp.start();

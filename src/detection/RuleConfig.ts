@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { AppError } from "../errors/AppError";
+import { CONFIGURABLE_RULES } from "../models/RuleCatalog";
 
 export interface ScoreThresholds {
   safeMaxScore: number;
@@ -54,6 +55,7 @@ export interface RuleConfig {
   maxAiScoreAdjustment: number;
   allowedCountryCodes: string[];
   premiumPhonePrefixes: string[];
+  enabledRules: Record<string, boolean>;
 }
 
 export function loadRuleConfig(
@@ -61,8 +63,17 @@ export function loadRuleConfig(
 ): RuleConfig {
   try {
     const fileContents = fs.readFileSync(configPath, "utf8");
-    return JSON.parse(fileContents) as RuleConfig;
+    return withEnabledRules(JSON.parse(fileContents) as RuleConfig);
   } catch (error) {
     throw new AppError(`Could not load detection rules from ${configPath}.`, error);
   }
+}
+
+export function withEnabledRules(config: RuleConfig): RuleConfig {
+  const enabledRules: Record<string, boolean> = {};
+  for (const rule of CONFIGURABLE_RULES) {
+    enabledRules[rule.id] = config.enabledRules?.[rule.id] !== false;
+  }
+
+  return { ...config, enabledRules };
 }

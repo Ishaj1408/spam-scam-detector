@@ -1,8 +1,11 @@
 import { GeminiAdapter } from "../../src/ai/GeminiAdapter";
 import { FetchHttpClient } from "../../src/ai/FetchHttpClient";
+import { AppConfig } from "../../src/config/AppConfig";
+import { RuntimeSettings } from "../../src/config/RuntimeSettings";
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
 import { ListKind } from "../../src/models/ListKind";
 import { SourceType } from "../../src/models/SourceType";
+import { AdminConfigService } from "../../src/services/AdminConfigService";
 import { AnalyticsService } from "../../src/services/AnalyticsService";
 import { CheckHistoryService } from "../../src/services/CheckHistoryService";
 import { DashboardService } from "../../src/services/DashboardService";
@@ -17,6 +20,7 @@ import { ConsoleAlertService } from "../../src/notifications/ConsoleAlertService
 import { NotificationService } from "../../src/services/NotificationService";
 import { ReportService } from "../../src/services/ReportService";
 import { UrlCheckService } from "../../src/services/UrlCheckService";
+import { SqliteAdminSettingsRepository } from "../../src/repositories/SqliteAdminSettingsRepository";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
 import { ConsolePrompt } from "../../src/ui/ConsolePrompt";
 import { AuthTestContext } from "../helpers/AuthTestContext";
@@ -49,6 +53,15 @@ function createConsoleApp(
     () => context.now
   );
   const ruleConfig = loadRuleConfig();
+  const runtimeSettings = new RuntimeSettings(
+    ruleConfig,
+    AppConfig.load({
+      DATABASE_PATH: ":memory:",
+      ADMIN_EMAIL: "admin@spamscam.local",
+      ADMIN_PASSWORD: "Admin1234",
+    }),
+    new SqliteAdminSettingsRepository(context.database)
+  );
   const detectionService = new DetectionService(
     ruleConfig,
     context.sourceLists,
@@ -136,7 +149,9 @@ function createConsoleApp(
       ),
       loadRuleConfig().pendingReviewDays,
       () => context.now
-    )
+    ),
+    runtimeSettings,
+    new AdminConfigService(runtimeSettings, context.sessions, context.auditService)
   );
 }
 
@@ -169,7 +184,7 @@ describe("ConsoleApp", () => {
       "Your account is suspended",
       "Click http://bit.ly/x9Kd to verify now or lose access.",
       "",
-      "9",
+      "10",
       "3",
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
@@ -473,7 +488,7 @@ describe("ConsoleApp", () => {
       "admin@spamscam.local",
       "Admin1234",
       "7",
-      "9",
+      "10",
       "3",
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
@@ -524,7 +539,7 @@ describe("ConsoleApp", () => {
       "1",
       "admin@spamscam.local",
       "Admin1234",
-      "9",
+      "10",
       "3",
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
@@ -536,6 +551,31 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("High-risk detections today");
     expect(logSpy).toHaveBeenCalledWith("Newly blacklisted sources");
     expect(logSpy).toHaveBeenCalledWith("Top scam categories this week");
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("lets an admin view detection rules from admin config", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "admin@spamscam.local",
+      "Admin1234",
+      "8",
+      "1",
+      "10",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("8. Admin Config");
+    expect(logSpy).toHaveBeenCalledWith("--- Admin Config ---");
+    expect(logSpy).toHaveBeenCalledWith(
+      "lookalike-domain | Look-alike domain | ENABLED | 30"
+    );
 
     logSpy.mockRestore();
     context.close();

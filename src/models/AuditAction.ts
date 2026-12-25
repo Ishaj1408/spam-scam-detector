@@ -12,4 +12,5 @@ export enum AuditAction {
   ListAdd = "LIST_ADD",
   ListRemove = "LIST_REMOVE",
   AnalyticsExport = "ANALYTICS_EXPORT",
+  ConfigChange = "CONFIG_CHANGE",
 }
