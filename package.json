@@ -1,0 +1,34 @@
+{
+  "name": "spam-scam-detector",
+  "version": "1.0.0",
+  "description": "Console-based spam and scam detection system with a rule engine and AI explanations.",
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && node dist/main.js",
+    "dev": "ts-node src/main.ts",
+    "test": "jest"
+  },
+  "keywords": [
+    "spam",
+    "scam",
+    "detection"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "12.9.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.19.27",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

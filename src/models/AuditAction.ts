@@ -1,0 +1,16 @@
+export enum AuditAction {
+  Register = "REGISTER",
+  Login = "LOGIN",
+  LoginFailed = "LOGIN_FAILED",
+  Logout = "LOGOUT",
+  ProfileUpdate = "PROFILE_UPDATE",
+  RoleChange = "ROLE_CHANGE",
+  Check = "CHECK",
+  ReportSubmit = "REPORT_SUBMIT",
+  ReportConfirm = "REPORT_CONFIRM",
+  ReportReject = "REPORT_REJECT",
+  ListAdd = "LIST_ADD",
+  ListRemove = "LIST_REMOVE",
+  AnalyticsExport = "ANALYTICS_EXPORT",
+  ConfigChange = "CONFIG_CHANGE",
+}
