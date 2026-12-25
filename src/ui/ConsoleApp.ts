@@ -1,0 +1,95 @@
+import { SchemaInitializer } from "../repositories/SchemaInitializer";
+import { SqliteDatabase } from "../repositories/SqliteDatabase";
+import { AuthService } from "../services/AuthService";
+import { DetectionService } from "../services/DetectionService";
+import { EmailCheckService } from "../services/EmailCheckService";
+import { SessionService } from "../services/SessionService";
+import { SourceListService } from "../services/SourceListService";
+import { UserManagementService } from "../services/UserManagementService";
+import { AuthScreens } from "./AuthScreens";
+import { ConsolePrompt } from "./ConsolePrompt";
+import { DetectionScreens } from "./DetectionScreens";
+import { EmailCheckScreens } from "./EmailCheckScreens";
+import { RoleMenu } from "./RoleMenu";
+import { SourceListScreens } from "./SourceListScreens";
+
+export class ConsoleApp {
+  public constructor(
+    private readonly database: SqliteDatabase,
+    private readonly prompt: ConsolePrompt,
+    private readonly authService: AuthService,
+    private readonly sessions: SessionService,
+    private readonly userManagement: UserManagementService,
+    private readonly sourceLists: SourceListService,
+    private readonly detectionService: DetectionService,
+    private readonly emailCheckService: EmailCheckService
+  ) {}
+
+  public async start(): Promise<void> {
+    this.database.open();
+    new SchemaInitializer(this.database).initialize();
+    this.authService.ensureDefaultAdmin();
+
+    const authScreens = new AuthScreens(this.prompt, this.authService);
+    const emailCheckScreens = new EmailCheckScreens(
+      this.prompt,
+      this.emailCheckService
+    );
+    const roleMenu = new RoleMenu(
+      this.prompt,
+      this.authService,
+      this.sessions,
+      this.userManagement,
+      new SourceListScreens(this.prompt, this.sourceLists),
+      new DetectionScreens(
+        this.prompt,
+        this.detectionService,
+        emailCheckScreens
+      ),
+      emailCheckScreens
+    );
+
+    let keepRunning = true;
+    while (keepRunning) {
+      this.printMainMenu();
+      const choice = (await this.prompt.ask("Enter your choice: ")).trim();
+      if (this.prompt.hasEnded()) {
+        keepRunning = false;
+        continue;
+      }
+
+      if (choice === "1") {
+        const user = await authScreens.login();
+        if (user) {
+          await roleMenu.show(user);
+        }
+        continue;
+      }
+
+      if (choice === "2") {
+        await authScreens.signUp();
+        continue;
+      }
+
+      if (choice === "3") {
+        keepRunning = false;
+        continue;
+      }
+
+      console.log("Please enter 1, 2, or 3.");
+    }
+
+    this.prompt.close();
+    this.database.close();
+    console.log("Goodbye.");
+  }
+
+  private printMainMenu(): void {
+    console.log("==========================================");
+    console.log("SPAM & SCAM DETECTION SYSTEM");
+    console.log("==========================================");
+    console.log("1. Login");
+    console.log("2. Sign Up");
+    console.log("3. Exit");
+  }
+}
