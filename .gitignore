@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.env
+*.db
+*.db-journal
+logs/
+*.log
+data/exports/
+data/exports-test/
