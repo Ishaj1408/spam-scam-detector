@@ -1,0 +1,133 @@
+import { SchemaInitializer } from "../repositories/SchemaInitializer";
+import { SqliteDatabase } from "../repositories/SqliteDatabase";
+import { AuthService } from "../services/AuthService";
+import { EmailCheckService } from "../services/EmailCheckService";
+import { MessageCheckService } from "../services/MessageCheckService";
+import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
+import { PhoneCheckService } from "../services/PhoneCheckService";
+import { UrlCheckService } from "../services/UrlCheckService";
+import { SessionService } from "../services/SessionService";
+import { ReportService } from "../services/ReportService";
+import { SourceListService } from "../services/SourceListService";
+import { UserManagementService } from "../services/UserManagementService";
+import { AuthScreens } from "./AuthScreens";
+import { ConsolePrompt } from "./ConsolePrompt";
+import { DetectionScreens } from "./DetectionScreens";
+import { EmailCheckScreens } from "./EmailCheckScreens";
+import { MessageCheckScreens } from "./MessageCheckScreens";
+import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
+import { ReportScreens } from "./ReportScreens";
+import { PhoneCheckScreens } from "./PhoneCheckScreens";
+import { RoleMenu } from "./RoleMenu";
+import { SourceListScreens } from "./SourceListScreens";
+import { UrlCheckScreens } from "./UrlCheckScreens";
+
+export class ConsoleApp {
+  public constructor(
+    private readonly database: SqliteDatabase,
+    private readonly prompt: ConsolePrompt,
+    private readonly authService: AuthService,
+    private readonly sessions: SessionService,
+    private readonly userManagement: UserManagementService,
+    private readonly sourceLists: SourceListService,
+    private readonly emailCheckService: EmailCheckService,
+    private readonly messageCheckService: MessageCheckService,
+    private readonly phoneCheckService: PhoneCheckService,
+    private readonly urlCheckService: UrlCheckService,
+    private readonly paymentIdCheckService: PaymentIdCheckService,
+    private readonly reportService: ReportService
+  ) {}
+
+  public async start(): Promise<void> {
+    this.database.open();
+    new SchemaInitializer(this.database).initialize();
+    this.authService.ensureDefaultAdmin();
+
+    const authScreens = new AuthScreens(this.prompt, this.authService);
+    const emailCheckScreens = new EmailCheckScreens(
+      this.prompt,
+      this.emailCheckService
+    );
+    const messageCheckScreens = new MessageCheckScreens(
+      this.prompt,
+      this.messageCheckService
+    );
+    const phoneCheckScreens = new PhoneCheckScreens(
+      this.prompt,
+      this.phoneCheckService
+    );
+    const urlCheckScreens = new UrlCheckScreens(
+      this.prompt,
+      this.urlCheckService
+    );
+    const paymentIdCheckScreens = new PaymentIdCheckScreens(
+      this.prompt,
+      this.paymentIdCheckService
+    );
+    const reportScreens = new ReportScreens(this.prompt, this.reportService);
+    const roleMenu = new RoleMenu(
+      this.prompt,
+      this.authService,
+      this.sessions,
+      this.userManagement,
+      new SourceListScreens(this.prompt, this.sourceLists),
+      new DetectionScreens(
+        this.prompt,
+        emailCheckScreens,
+        messageCheckScreens,
+        phoneCheckScreens,
+        urlCheckScreens,
+        paymentIdCheckScreens
+      ),
+      emailCheckScreens,
+      messageCheckScreens,
+      phoneCheckScreens,
+      urlCheckScreens,
+      paymentIdCheckScreens,
+      reportScreens
+    );
+
+    let keepRunning = true;
+    while (keepRunning) {
+      this.printMainMenu();
+      const choice = (await this.prompt.ask("Enter your choice: ")).trim();
+      if (this.prompt.hasEnded()) {
+        keepRunning = false;
+        continue;
+      }
+
+      if (choice === "1") {
+        const user = await authScreens.login();
+        if (user) {
+          await roleMenu.show(user);
+        }
+        continue;
+      }
+
+      if (choice === "2") {
+        await authScreens.signUp();
+        continue;
+      }
+
+      if (choice === "3") {
+        keepRunning = false;
+        continue;
+      }
+
+      console.log("Please enter 1, 2, or 3.");
+    }
+
+    this.prompt.close();
+    this.database.close();
+    console.log("Goodbye.");
+  }
+
+  private printMainMenu(): void {
+    console.log("==========================================");
+    console.log("SPAM & SCAM DETECTION SYSTEM");
+    console.log("==========================================");
+    console.log("1. Login");
+    console.log("2. Sign Up");
+    console.log("3. Exit");
+  }
+}
