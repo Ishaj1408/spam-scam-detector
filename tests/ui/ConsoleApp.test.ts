@@ -5,6 +5,7 @@ import { DetectionService } from "../../src/services/DetectionService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
 import { MessageCheckService } from "../../src/services/MessageCheckService";
 import { PhoneCheckService } from "../../src/services/PhoneCheckService";
+import { UrlCheckService } from "../../src/services/UrlCheckService";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
 import { ConsolePrompt } from "../../src/ui/ConsolePrompt";
 import { AuthTestContext } from "../helpers/AuthTestContext";
@@ -43,7 +44,8 @@ function createConsoleApp(
     detectionService,
     new EmailCheckService(detectionService),
     new MessageCheckService(detectionService),
-    new PhoneCheckService(detectionService)
+    new PhoneCheckService(detectionService),
+    new UrlCheckService(detectionService)
   );
 }
 
@@ -192,6 +194,42 @@ describe("ConsoleApp", () => {
     );
     expect(logSpy).toHaveBeenCalledWith("[+70] Blacklisted number (+91 90000 00000)");
     expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("lets a user check a URL from the user menu", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "4",
+      "not-a-url",
+      "http://paypa1-secure.xyz/login",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("4. Check URL");
+    expect(logSpy).toHaveBeenCalledWith("--- Check URL ---");
+    expect(logSpy).toHaveBeenCalledWith(
+      "URL must start with http:// or https:// and include a valid domain or IP address."
+    );
+    expect(logSpy).toHaveBeenCalledWith("Risk Score : 60 / 100");
+    expect(logSpy).toHaveBeenCalledWith("Verdict    : SUSPICIOUS");
+    expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
+    expect(logSpy).toHaveBeenCalledWith("[+20] Suspicious TLD (xyz)");
+    expect(logSpy).toHaveBeenCalledWith(
+      "[+10] Insecure HTTP URL (http://paypa1-secure.xyz/login)"
+    );
 
     logSpy.mockRestore();
     context.close();

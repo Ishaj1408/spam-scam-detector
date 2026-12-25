@@ -12,6 +12,7 @@ import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
+import { UrlCheckScreens } from "./UrlCheckScreens";
 
 export class RoleMenu {
   public constructor(
@@ -23,7 +24,8 @@ export class RoleMenu {
     private readonly detectionScreens: DetectionScreens,
     private readonly emailCheckScreens: EmailCheckScreens,
     private readonly messageCheckScreens: MessageCheckScreens,
-    private readonly phoneCheckScreens: PhoneCheckScreens
+    private readonly phoneCheckScreens: PhoneCheckScreens,
+    private readonly urlCheckScreens: UrlCheckScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -131,7 +133,7 @@ export class RoleMenu {
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "4") {
-        await this.detectionScreens.runCheck(InputType.Url);
+        await this.urlCheckScreens.checkUrl();
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "5") {

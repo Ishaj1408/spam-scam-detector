@@ -10,7 +10,7 @@ import { RuleHit } from "../models/RuleHit";
 import { SourceMatchStatus } from "../models/SourceMatchStatus";
 import { SourceType } from "../models/SourceType";
 import { Verdict } from "../models/Verdict";
-import { extractEmailDomain } from "../utils/TextExtractors";
+import { extractEmailDomain, extractUrlHost } from "../utils/TextExtractors";
 
 export class DetectionService {
   private readonly factory: DetectorFactory;
@@ -58,6 +58,13 @@ export class DetectionService {
     const candidates = this.primarySources(input);
     if (input.inputType === InputType.Email) {
       const domain = extractEmailDomain(input.sender);
+      if (domain !== "") {
+        candidates.push({ sourceType: SourceType.Domain, value: domain });
+      }
+    }
+
+    if (input.inputType === InputType.Url) {
+      const domain = extractUrlHost(input.url);
       if (domain !== "") {
         candidates.push({ sourceType: SourceType.Domain, value: domain });
       }
