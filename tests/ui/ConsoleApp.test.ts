@@ -4,6 +4,7 @@ import { SourceType } from "../../src/models/SourceType";
 import { DetectionService } from "../../src/services/DetectionService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
 import { MessageCheckService } from "../../src/services/MessageCheckService";
+import { PaymentIdCheckService } from "../../src/services/PaymentIdCheckService";
 import { PhoneCheckService } from "../../src/services/PhoneCheckService";
 import { UrlCheckService } from "../../src/services/UrlCheckService";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
@@ -41,11 +42,11 @@ function createConsoleApp(
     context.sessions,
     context.userManagement,
     context.sourceLists,
-    detectionService,
     new EmailCheckService(detectionService),
     new MessageCheckService(detectionService),
     new PhoneCheckService(detectionService),
-    new UrlCheckService(detectionService)
+    new UrlCheckService(detectionService),
+    new PaymentIdCheckService(detectionService)
   );
 }
 
@@ -229,6 +230,40 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("[+20] Suspicious TLD (xyz)");
     expect(logSpy).toHaveBeenCalledWith(
       "[+10] Insecure HTTP URL (http://paypa1-secure.xyz/login)"
+    );
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("lets a user check a payment ID from the user menu", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "5",
+      "not-a-payment-id",
+      "refund.support@upi",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("5. Check Payment ID");
+    expect(logSpy).toHaveBeenCalledWith("--- Check Payment ID ---");
+    expect(logSpy).toHaveBeenCalledWith(
+      "Payment ID must look like name@bank, using letters, numbers, dots, hyphens, or underscores."
+    );
+    expect(logSpy).toHaveBeenCalledWith("Risk Score : 25 / 100");
+    expect(logSpy).toHaveBeenCalledWith("Verdict    : SAFE");
+    expect(logSpy).toHaveBeenCalledWith(
+      "[+25] Suspicious payment ID pattern (refund.support@upi)"
     );
 
     logSpy.mockRestore();

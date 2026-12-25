@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is Check URL: structure validation, shorteners, IP-based hosts, look-alike domains, suspicious TLDs, insecure HTTP, and excessive subdomains.
+This repository is built one feature at a time. The current branch is Check Payment ID: format validation, blacklist and whitelist, report counts, and suspicious naming patterns.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, users and analysts can choose Check Email, Check Message, Check Number, or Check URL. Each check prints a score, verdict, and triggered rules.
+After login, users and analysts can choose Check Email, Check Message, Check Number, Check URL, or Check Payment ID. Each check prints a score, verdict, and triggered rules.
 
 ## Test
 
@@ -74,4 +74,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Check URL is complete. The next feature is Check Payment ID.
+Check Payment ID is complete. The next feature is Reporting.

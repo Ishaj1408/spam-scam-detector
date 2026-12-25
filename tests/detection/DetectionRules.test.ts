@@ -115,6 +115,9 @@ describe("Detection rules", () => {
       .map((rule) => rule.id);
     const phoneRuleIds = factory.createRules(InputType.Phone).map((rule) => rule.id);
     const urlRuleIds = factory.createRules(InputType.Url).map((rule) => rule.id);
+    const paymentRuleIds = factory
+      .createRules(InputType.PaymentId)
+      .map((rule) => rule.id);
 
     expect(emailRuleIds).toEqual(
       expect.arrayContaining(["lookalike-domain", "attachment-risk", "urgency-language"])
@@ -152,5 +155,13 @@ describe("Detection rules", () => {
       ])
     );
     expect(urlRuleIds).not.toContain("otp-request");
+    expect(paymentRuleIds).toEqual(
+      expect.arrayContaining([
+        "blacklisted-source",
+        "reported-source",
+        "payment-id-pattern",
+      ])
+    );
+    expect(paymentRuleIds).not.toContain("lookalike-domain");
   });
 });

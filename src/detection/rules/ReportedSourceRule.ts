@@ -16,13 +16,18 @@ export class ReportedSourceRule implements IDetectionRule {
   ) {}
 
   public appliesTo(inputType: InputType): boolean {
-    return inputType === InputType.Phone;
+    return inputType === InputType.Phone || inputType === InputType.PaymentId;
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
+    const source = this.sourceOf(input);
+    if (!source) {
+      return LookupResult.miss();
+    }
+
     const reportCount = this.reportCounts.countReports(
-      SourceType.Phone,
-      input.phoneNumber
+      source.sourceType,
+      source.value
     );
     if (reportCount <= this.config.reportCountThreshold) {
       return LookupResult.miss();
@@ -33,8 +38,21 @@ export class ReportedSourceRule implements IDetectionRule {
         this.id,
         `Reported by ${reportCount} users`,
         this.config.weights.reportedSource,
-        input.phoneNumber
+        source.value
       )
     );
+  }
+
+  private sourceOf(
+    input: CheckInput
+  ): { sourceType: SourceType; value: string } | undefined {
+    if (input.inputType === InputType.Phone) {
+      return { sourceType: SourceType.Phone, value: input.phoneNumber };
+    }
+    if (input.inputType === InputType.PaymentId) {
+      return { sourceType: SourceType.PaymentId, value: input.paymentId };
+    }
+
+    return undefined;
   }
 }

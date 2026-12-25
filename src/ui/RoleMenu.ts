@@ -1,5 +1,4 @@
 import { AppError } from "../errors/AppError";
-import { InputType } from "../models/InputType";
 import { ListKind } from "../models/ListKind";
 import { UserProfile } from "../models/UserAccount";
 import { parseUserRole, UserRole } from "../models/UserRole";
@@ -12,6 +11,7 @@ import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
+import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { UrlCheckScreens } from "./UrlCheckScreens";
 
 export class RoleMenu {
@@ -25,7 +25,8 @@ export class RoleMenu {
     private readonly emailCheckScreens: EmailCheckScreens,
     private readonly messageCheckScreens: MessageCheckScreens,
     private readonly phoneCheckScreens: PhoneCheckScreens,
-    private readonly urlCheckScreens: UrlCheckScreens
+    private readonly urlCheckScreens: UrlCheckScreens,
+    private readonly paymentIdCheckScreens: PaymentIdCheckScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -137,7 +138,7 @@ export class RoleMenu {
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "5") {
-        await this.detectionScreens.runCheck(InputType.PaymentId);
+        await this.paymentIdCheckScreens.checkPaymentId();
         return true;
       }
 
