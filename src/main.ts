@@ -1,0 +1,53 @@
+import { AppConfig } from "./config/AppConfig";
+import { loadRuleConfig } from "./detection/RuleConfig";
+import { AppError } from "./errors/AppError";
+import { SqliteDatabase } from "./repositories/SqliteDatabase";
+import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
+import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
+import { AuthService } from "./services/AuthService";
+import { DetectionService } from "./services/DetectionService";
+import { SessionService } from "./services/SessionService";
+import { SourceListService } from "./services/SourceListService";
+import { UserManagementService } from "./services/UserManagementService";
+import { ConsoleApp } from "./ui/ConsoleApp";
+import { ReadlinePrompt } from "./ui/ConsolePrompt";
+import { PasswordHasher } from "./utils/PasswordHasher";
+
+async function startApplication(): Promise<void> {
+  const config = AppConfig.load();
+  const database = new SqliteDatabase(config.databasePath);
+  const users = new SqliteUserRepository(database);
+  const sessions = new SessionService(config.sessionTimeoutMinutes);
+  const authService = new AuthService(
+    users,
+    new PasswordHasher(),
+    sessions,
+    config
+  );
+  const userManagement = new UserManagementService(users, sessions);
+  const sourceLists = new SourceListService(
+    new SqliteSourceListRepository(database),
+    sessions
+  );
+  const detectionService = new DetectionService(loadRuleConfig(), sourceLists);
+  const consoleApp = new ConsoleApp(
+    database,
+    new ReadlinePrompt(),
+    authService,
+    sessions,
+    userManagement,
+    sourceLists,
+    detectionService
+  );
+
+  await consoleApp.start();
+}
+
+startApplication().catch((error: unknown) => {
+  const message =
+    error instanceof AppError
+      ? error.message
+      : "The application failed to start.";
+  console.error(message);
+  process.exitCode = 1;
+});
