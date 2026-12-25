@@ -1,0 +1,46 @@
+{
+  "thresholds": {
+    "safeMaxScore": 29,
+    "suspiciousMaxScore": 69,
+    "scamMinScore": 70
+  },
+  "weights": {
+    "blacklistedSource": 70,
+    "lookalikeDomain": 30,
+    "shortenedUrl": 25,
+    "urgencyLanguage": 20,
+    "threatLanguage": 13,
+    "riskyAttachment": 20,
+    "lotteryLanguage": 20,
+    "otpRequest": 30,
+    "impersonation": 20,
+    "ipBasedUrl": 25,
+    "suspiciousTld": 20,
+    "insecureHttp": 10,
+    "excessiveSubdomains": 15,
+    "suspiciousPaymentId": 25,
+    "invalidPhone": 20,
+    "reportedSource": 50,
+    "reportBurst": 15,
+    "unusualCountryCode": 15,
+    "riskyPhonePattern": 20
+  },
+  "keywords": {
+    "urgency": ["urgent", "immediately", "act now", "verify now", "within 24 hours", "expire"],
+    "threat": ["suspended", "locked", "lose access", "account will be closed"],
+    "lottery": ["lottery", "prize", "you have won", "reward", "claim your"],
+    "otp": ["otp", "pin", "password", "cvv"],
+    "impersonation": ["bank", "courier", "income tax", "government", "kyc"]
+  },
+  "knownBrands": ["paypal", "google", "amazon", "microsoft", "apple", "sbi", "hdfc"],
+  "urlShorteners": ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly"],
+  "suspiciousTlds": ["zip", "xyz", "top", "click", "country"],
+  "riskyExtensions": [".exe", ".scr", ".zip", ".bat", ".js"],
+  "paymentIdKeywords": ["refund", "support", "kyc", "verify", "paypal", "sbi"],
+  "maxSubdomains": 3,
+  "reportCountThreshold": 3,
+  "reportBurstThreshold": 5,
+  "reportWindowHours": 24,
+  "allowedCountryCodes": ["1", "44", "61", "91", "971"],
+  "premiumPhonePrefixes": ["1900", "44909"]
+}
