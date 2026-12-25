@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is Reporting: submit scam reports, view your own reports, and let analysts confirm or reject pending reports.
+This repository is built one feature at a time. The current branch is Notifications: high-risk alerts, report updates, pending-review reminders, and blacklist notices in a console inbox and a metadata-only log file.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, users and analysts can check content and open Reports to submit a scam or view their own reports. Analysts and admins can confirm or reject pending reports. Each check prints a score, verdict, and triggered rules.
+After login, unread notifications are shown, then users and analysts can check content and open Reports. Analysts and admins can confirm or reject pending reports. Each check prints a score, verdict, and triggered rules.
 
 ## Test
 
@@ -74,4 +74,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Reporting is complete. The next feature is Notifications.
+Notifications are complete. The next feature is the AI assistant.

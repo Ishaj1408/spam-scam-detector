@@ -11,6 +11,7 @@ import { SourceMatchStatus } from "../models/SourceMatchStatus";
 import { SourceType } from "../models/SourceType";
 import { Verdict } from "../models/Verdict";
 import { extractEmailDomain, extractUrlHost } from "../utils/TextExtractors";
+import { NotificationService } from "./NotificationService";
 
 export class DetectionService {
   private readonly factory: DetectorFactory;
@@ -18,12 +19,19 @@ export class DetectionService {
   public constructor(
     private readonly config: RuleConfig,
     private readonly sourceLookup: SourceLookup,
-    reportCounts: ReportCountLookup
+    reportCounts: ReportCountLookup,
+    private readonly notifications?: NotificationService
   ) {
     this.factory = new DetectorFactory(config, sourceLookup, reportCounts);
   }
 
   public detect(input: CheckInput): DetectionResult {
+    const result = this.evaluate(input);
+    this.notifications?.notifyHighRisk(result);
+    return result;
+  }
+
+  private evaluate(input: CheckInput): DetectionResult {
     if (this.isWhitelisted(input)) {
       return new DetectionResult(
         0,

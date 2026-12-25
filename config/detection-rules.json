@@ -42,6 +42,7 @@
   "reportBurstThreshold": 5,
   "reportWindowHours": 24,
   "reportDuplicateWindowHours": 24,
+  "pendingReviewDays": 2,
   "allowedCountryCodes": ["1", "44", "61", "91", "971"],
   "premiumPhonePrefixes": ["1900", "44909"]
 }

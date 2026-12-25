@@ -56,6 +56,18 @@ export class SchemaInitializer {
         created_at TEXT NOT NULL,
         reviewed_at TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        alert_type TEXT NOT NULL,
+        related_id TEXT NOT NULL,
+        verdict TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        message TEXT NOT NULL,
+        is_read INTEGER NOT NULL,
+        created_at TEXT NOT NULL
+      );
     `);
 
     this.database

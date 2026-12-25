@@ -2,6 +2,7 @@ import { AppConfig } from "./config/AppConfig";
 import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
+import { SqliteNotificationRepository } from "./repositories/SqliteNotificationRepository";
 import { SqliteReportCountRepository } from "./repositories/SqliteReportCountRepository";
 import { SqliteScamReportRepository } from "./repositories/SqliteScamReportRepository";
 import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
@@ -12,11 +13,15 @@ import { EmailCheckService } from "./services/EmailCheckService";
 import { MessageCheckService } from "./services/MessageCheckService";
 import { PaymentIdCheckService } from "./services/PaymentIdCheckService";
 import { PhoneCheckService } from "./services/PhoneCheckService";
+import { NotificationService } from "./services/NotificationService";
 import { ReportService } from "./services/ReportService";
 import { UrlCheckService } from "./services/UrlCheckService";
 import { SessionService } from "./services/SessionService";
 import { SourceListService } from "./services/SourceListService";
 import { UserManagementService } from "./services/UserManagementService";
+import { AlertPublisher } from "./notifications/AlertPublisher";
+import { ConsoleAlertService } from "./notifications/ConsoleAlertService";
+import { FileAlertService } from "./notifications/FileAlertService";
 import { ConsoleApp } from "./ui/ConsoleApp";
 import { ReadlinePrompt } from "./ui/ConsolePrompt";
 import { PasswordHasher } from "./utils/PasswordHasher";
@@ -38,18 +43,35 @@ async function startApplication(): Promise<void> {
     sessions
   );
   const reportCounts = new SqliteReportCountRepository(database);
+  const scamReports = new SqliteScamReportRepository(database);
+  const notificationRepository = new SqliteNotificationRepository(database);
   const ruleConfig = loadRuleConfig();
+  const notificationService = new NotificationService(
+    new AlertPublisher([
+      new ConsoleAlertService(notificationRepository),
+      new FileAlertService(config.notificationLogPath),
+    ]),
+    notificationRepository,
+    users,
+    scamReports,
+    sessions,
+    ruleConfig.pendingReviewDays
+  );
   const detectionService = new DetectionService(
     ruleConfig,
     sourceLists,
-    reportCounts
+    reportCounts,
+    notificationService
   );
   const reportService = new ReportService(
-    new SqliteScamReportRepository(database),
+    scamReports,
     reportCounts,
     sourceLists,
     sessions,
-    ruleConfig.reportDuplicateWindowHours
+    ruleConfig.reportDuplicateWindowHours,
+    () => new Date(),
+    notificationService,
+    ruleConfig.reportCountThreshold
   );
   const emailCheckService = new EmailCheckService(detectionService);
   const messageCheckService = new MessageCheckService(detectionService);
@@ -68,7 +90,8 @@ async function startApplication(): Promise<void> {
     phoneCheckService,
     urlCheckService,
     paymentIdCheckService,
-    reportService
+    reportService,
+    notificationService
   );
 
   await consoleApp.start();

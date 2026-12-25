@@ -7,6 +7,7 @@ import { ReportCountRepository } from "../repositories/ReportCountRepository";
 import { ScamReportRepository } from "../repositories/ScamReportRepository";
 import { isReportableSourceType, isValidReportValue } from "../utils/ReportValidators";
 import { normalizeSourceValue } from "../utils/SourceNormalizer";
+import { NotificationService } from "./NotificationService";
 import { SessionService } from "./SessionService";
 import { SourceListService } from "./SourceListService";
 
@@ -17,7 +18,9 @@ export class ReportService {
     private readonly sourceLists: SourceListService,
     private readonly sessions: SessionService,
     private readonly duplicateWindowHours: number,
-    private readonly clock: () => Date = () => new Date()
+    private readonly clock: () => Date = () => new Date(),
+    private readonly notifications?: NotificationService,
+    private readonly reportCountThreshold = 3
   ) {}
 
   public submit(request: ReportRequest): ScamReport {
@@ -46,6 +49,13 @@ export class ReportService {
       reporter.id,
       createdAt
     );
+    const reportCount = this.reportCounts.countReports(
+      request.sourceType,
+      normalizedValue
+    );
+    if (reportCount > this.reportCountThreshold) {
+      this.notifications?.notifyReportThreshold(report, reportCount);
+    }
     return report;
   }
 
@@ -66,13 +76,18 @@ export class ReportService {
       report.value,
       `Confirmed report ${report.id}`
     );
-    return this.review(report, ReportStatus.Confirmed, reviewer.id);
+    const confirmed = this.review(report, ReportStatus.Confirmed, reviewer.id);
+    this.notifications?.notifyReportStatus(confirmed);
+    this.notifications?.notifyBlacklistUpdate(confirmed);
+    return confirmed;
   }
 
   public reject(reportId: string): ScamReport {
     const reviewer = this.assertCanReview();
     const report = this.requirePendingReport(reportId);
-    return this.review(report, ReportStatus.Rejected, reviewer.id);
+    const rejected = this.review(report, ReportStatus.Rejected, reviewer.id);
+    this.notifications?.notifyReportStatus(rejected);
+    return rejected;
   }
 
   private review(
