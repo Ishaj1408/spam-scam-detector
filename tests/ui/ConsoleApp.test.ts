@@ -5,6 +5,7 @@ import { ListKind } from "../../src/models/ListKind";
 import { SourceType } from "../../src/models/SourceType";
 import { AnalyticsService } from "../../src/services/AnalyticsService";
 import { CheckHistoryService } from "../../src/services/CheckHistoryService";
+import { DashboardService } from "../../src/services/DashboardService";
 import { DetectionService } from "../../src/services/DetectionService";
 import { ExplanationService } from "../../src/services/ExplanationService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
@@ -102,7 +103,40 @@ function createConsoleApp(
       () => context.now,
       context.auditService
     ),
-    context.auditService
+    context.auditService,
+    new DashboardService(
+      context.sessions,
+      new CheckHistoryService(
+        context.detectionChecks,
+        context.sessions,
+        () => context.now,
+        context.auditService
+      ),
+      new ReportService(
+        context.scamReports,
+        context.reportCounts,
+        context.sourceLists,
+        context.sessions,
+        loadRuleConfig().reportDuplicateWindowHours,
+        () => context.now,
+        notificationService,
+        loadRuleConfig().reportCountThreshold,
+        context.auditService
+      ),
+      notificationService,
+      context.sourceLists,
+      new AnalyticsService(
+        context.detectionChecks,
+        context.reportAnalytics,
+        context.sessions,
+        undefined,
+        "data/exports-test",
+        () => context.now,
+        context.auditService
+      ),
+      loadRuleConfig().pendingReviewDays,
+      () => context.now
+    )
   );
 }
 
@@ -451,6 +485,57 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith(
       expect.stringContaining("LOGIN")
     );
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("shows the user dashboard after login", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("--- USER DASHBOARD ---");
+    expect(logSpy).toHaveBeenCalledWith("Recent checks and verdicts");
+    expect(logSpy).toHaveBeenCalledWith("Reports submitted");
+    expect(logSpy).toHaveBeenCalledWith("Unread alerts");
+    expect(logSpy).toHaveBeenCalledWith("Quick actions");
+    expect(logSpy).toHaveBeenCalledWith("1. Check Email");
+    expect(logSpy).toHaveBeenCalledWith("5. Check Payment ID");
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("shows the admin dashboard after login", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "admin@spamscam.local",
+      "Admin1234",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("--- ADMIN DASHBOARD ---");
+    expect(logSpy).toHaveBeenCalledWith("Reports pending review");
+    expect(logSpy).toHaveBeenCalledWith("High-risk detections today");
+    expect(logSpy).toHaveBeenCalledWith("Newly blacklisted sources");
+    expect(logSpy).toHaveBeenCalledWith("Top scam categories this week");
 
     logSpy.mockRestore();
     context.close();

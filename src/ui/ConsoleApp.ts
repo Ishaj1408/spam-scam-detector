@@ -10,6 +10,7 @@ import { SessionService } from "../services/SessionService";
 import { AnalyticsService } from "../services/AnalyticsService";
 import { AuditService } from "../services/AuditService";
 import { CheckHistoryService } from "../services/CheckHistoryService";
+import { DashboardService } from "../services/DashboardService";
 import { ExplanationService } from "../services/ExplanationService";
 import { NotificationService } from "../services/NotificationService";
 import { ReportService } from "../services/ReportService";
@@ -20,6 +21,7 @@ import { AuditScreens } from "./AuditScreens";
 import { AuthScreens } from "./AuthScreens";
 import { CheckHistoryScreens } from "./CheckHistoryScreens";
 import { ConsolePrompt } from "./ConsolePrompt";
+import { DashboardScreens } from "./DashboardScreens";
 import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
@@ -48,7 +50,8 @@ export class ConsoleApp {
     private readonly explanationService: ExplanationService,
     private readonly checkHistoryService: CheckHistoryService,
     private readonly analyticsService: AnalyticsService,
-    private readonly auditService: AuditService
+    private readonly auditService: AuditService,
+    private readonly dashboardService: DashboardService
   ) {}
 
   public async start(): Promise<void> {
@@ -134,7 +137,7 @@ export class ConsoleApp {
       if (choice === "1") {
         const user = await authScreens.login();
         if (user) {
-          this.notificationService.showUnreadForCurrentUser();
+          new DashboardScreens(this.dashboardService).showAfterLogin();
           await roleMenu.show(user);
         }
         continue;
