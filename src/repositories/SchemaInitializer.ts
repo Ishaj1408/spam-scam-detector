@@ -1,0 +1,46 @@
+import { SqliteDatabase } from "./SqliteDatabase";
+
+export class SchemaInitializer {
+  public constructor(private readonly database: SqliteDatabase) {}
+
+  public initialize(): void {
+    this.database.getConnection().exec(`
+      CREATE TABLE IF NOT EXISTS schema_setup (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        initialized_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL,
+        failed_login_count INTEGER NOT NULL DEFAULT 0,
+        locked_until TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS id_counters (
+        name TEXT PRIMARY KEY,
+        next_value INTEGER NOT NULL
+      );
+    `);
+
+    this.database
+      .getConnection()
+      .prepare(
+        `INSERT OR IGNORE INTO schema_setup (id, initialized_at)
+         VALUES (1, datetime('now'))`
+      )
+      .run();
+
+    this.database
+      .getConnection()
+      .prepare(
+        `INSERT OR IGNORE INTO id_counters (name, next_value)
+         VALUES ('user', 1001)`
+      )
+      .run();
+  }
+}
