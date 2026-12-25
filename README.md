@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is Analytics: saved check history, SQL trend reports, blacklist candidates, and CSV export.
+This repository is built one feature at a time. The current branch is Audit logs: important user actions are stored and admins can review them.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, unread notifications are shown, then users can check content, view their own check history, and open Reports. Each check is saved without the message body. Analysts can open Analytics from Reports. Admins use Analytics for verdict counts, scam categories, trends, top rules, reported sources, blacklist candidates, and CSV export.
+After login, unread notifications are shown, then users can check content, view their own check history, and open Reports. Each check is saved without the message body. Analysts can open Analytics from Reports. Admins use Analytics for verdict counts, scam categories, trends, top rules, reported sources, blacklist candidates, and CSV export. Admins can also open Audit Logs. Passwords and message bodies are not written to the audit log.
 
 ## Test
 
@@ -74,4 +74,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Analytics is complete. The next feature is Audit logs.
+Audit logs are complete. The next feature is Dashboards.

@@ -4,13 +4,16 @@ import { DetectionCheck } from "../models/DetectionCheck";
 import { DetectionResult } from "../models/DetectionResult";
 import { DetectionCheckRepository } from "../repositories/DetectionCheckRepository";
 import { domainFromInput, sourceValueFromInput } from "../utils/CheckSourceExtractor";
+import { AuditAction } from "../models/AuditAction";
+import { AuditService } from "./AuditService";
 import { SessionService } from "./SessionService";
 
 export class CheckHistoryService {
   public constructor(
     private readonly checks: DetectionCheckRepository,
     private readonly sessions: SessionService,
-    private readonly clock: () => Date = () => new Date()
+    private readonly clock: () => Date = () => new Date(),
+    private readonly audit?: AuditService
   ) {}
 
   public record(
@@ -31,6 +34,11 @@ export class CheckHistoryService {
       this.clock().toISOString()
     );
     this.checks.save(check, result.triggeredRules);
+    this.audit?.record(
+      AuditAction.Check,
+      check.id,
+      `${check.inputType} ${check.verdict} ${check.score}`
+    );
     return check;
   }
 

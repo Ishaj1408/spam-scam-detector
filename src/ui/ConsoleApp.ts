@@ -8,6 +8,7 @@ import { PhoneCheckService } from "../services/PhoneCheckService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { SessionService } from "../services/SessionService";
 import { AnalyticsService } from "../services/AnalyticsService";
+import { AuditService } from "../services/AuditService";
 import { CheckHistoryService } from "../services/CheckHistoryService";
 import { ExplanationService } from "../services/ExplanationService";
 import { NotificationService } from "../services/NotificationService";
@@ -15,6 +16,7 @@ import { ReportService } from "../services/ReportService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
 import { AnalyticsScreens } from "./AnalyticsScreens";
+import { AuditScreens } from "./AuditScreens";
 import { AuthScreens } from "./AuthScreens";
 import { CheckHistoryScreens } from "./CheckHistoryScreens";
 import { ConsolePrompt } from "./ConsolePrompt";
@@ -45,7 +47,8 @@ export class ConsoleApp {
     private readonly notificationService: NotificationService,
     private readonly explanationService: ExplanationService,
     private readonly checkHistoryService: CheckHistoryService,
-    private readonly analyticsService: AnalyticsService
+    private readonly analyticsService: AnalyticsService,
+    private readonly auditService: AuditService
   ) {}
 
   public async start(): Promise<void> {
@@ -115,7 +118,8 @@ export class ConsoleApp {
       paymentIdCheckScreens,
       reportScreens,
       analyticsScreens,
-      new CheckHistoryScreens(this.checkHistoryService)
+      new CheckHistoryScreens(this.checkHistoryService),
+      new AuditScreens(this.auditService)
     );
 
     let keepRunning = true;

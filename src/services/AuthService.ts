@@ -5,6 +5,8 @@ import { UserRole } from "../models/UserRole";
 import { UserRepository } from "../repositories/UserRepository";
 import { isValidEmail, isValidName, isValidPassword } from "../utils/AuthValidators";
 import { PasswordHasher } from "../utils/PasswordHasher";
+import { AuditAction } from "../models/AuditAction";
+import { AuditService } from "./AuditService";
 import { SessionService } from "./SessionService";
 
 const MAX_FAILED_LOGINS = 3;
@@ -16,7 +18,8 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasher,
     private readonly sessions: SessionService,
     private readonly config: AppConfig,
-    private readonly clock: () => Date = () => new Date()
+    private readonly clock: () => Date = () => new Date(),
+    private readonly audit?: AuditService
   ) {}
 
   public ensureDefaultAdmin(): void {
@@ -44,19 +47,27 @@ export class AuthService {
       throw new AppError("Email is already registered.");
     }
 
-    return this.createAccount({
+    const profile = this.createAccount({
       id: this.users.nextUserId(),
       name,
       email,
       password,
       role: UserRole.User,
     }).toProfile();
+    this.audit?.record(AuditAction.Register, profile.id, "User registered", profile.id);
+    return profile;
   }
 
   public login(email: string, password: string): UserProfile {
     const normalizedEmail = email.trim().toLowerCase();
     const lookup = this.users.findByEmail(normalizedEmail);
     if (!lookup.found) {
+      this.audit?.record(
+        AuditAction.LoginFailed,
+        normalizedEmail,
+        "Login failed",
+        "SYSTEM"
+      );
       throw new AppError("Invalid email or password.");
     }
 
@@ -65,6 +76,12 @@ export class AuthService {
 
     if (!this.passwordHasher.verify(password, user.passwordHash)) {
       this.recordFailedLogin(user);
+      this.audit?.record(
+        AuditAction.LoginFailed,
+        user.id,
+        "Login failed",
+        user.id
+      );
       throw new AppError("Invalid email or password.");
     }
 
@@ -72,10 +89,15 @@ export class AuthService {
     this.users.update(unlockedUser);
     const profile = unlockedUser.toProfile();
     this.sessions.start(profile);
+    this.audit?.record(AuditAction.Login, profile.id, "Login succeeded", profile.id);
     return profile;
   }
 
   public logout(): void {
+    if (this.sessions.isActive()) {
+      const user = this.sessions.requireUser();
+      this.audit?.record(AuditAction.Logout, user.id, "Logout", user.id);
+    }
     this.sessions.end();
   }
 
@@ -99,6 +121,12 @@ export class AuthService {
     this.users.update(updatedAccount);
     const profile = updatedAccount.toProfile();
     this.sessions.refresh(profile);
+    this.audit?.record(
+      AuditAction.ProfileUpdate,
+      profile.id,
+      "Profile name updated",
+      profile.id
+    );
     return profile;
   }
 

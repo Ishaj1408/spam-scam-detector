@@ -82,14 +82,16 @@ function createConsoleApp(
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now,
       notificationService,
-      loadRuleConfig().reportCountThreshold
+      loadRuleConfig().reportCountThreshold,
+      context.auditService
     ),
     notificationService,
     explanationService,
     new CheckHistoryService(
       context.detectionChecks,
       context.sessions,
-      () => context.now
+      () => context.now,
+      context.auditService
     ),
     new AnalyticsService(
       context.detectionChecks,
@@ -97,8 +99,10 @@ function createConsoleApp(
       context.sessions,
       undefined,
       "data/exports-test",
-      () => context.now
-    )
+      () => context.now,
+      context.auditService
+    ),
+    context.auditService
   );
 }
 
@@ -422,6 +426,30 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("--- Check History ---");
     expect(logSpy).toHaveBeenCalledWith(
       "CHK-1001 | EMAIL | support@paypa1-secure.com | SPAM / SCAM | 88 | PHISHING"
+    );
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("lets an admin view audit logs", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "admin@spamscam.local",
+      "Admin1234",
+      "7",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("7. Audit Logs");
+    expect(logSpy).toHaveBeenCalledWith("--- Audit Logs ---");
+    expect(logSpy).toHaveBeenCalledWith(
+      expect.stringContaining("LOGIN")
     );
 
     logSpy.mockRestore();

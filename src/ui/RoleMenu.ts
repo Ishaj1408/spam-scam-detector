@@ -13,6 +13,7 @@ import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
 import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { AnalyticsScreens } from "./AnalyticsScreens";
+import { AuditScreens } from "./AuditScreens";
 import { CheckHistoryScreens } from "./CheckHistoryScreens";
 import { ReportScreens } from "./ReportScreens";
 import { UrlCheckScreens } from "./UrlCheckScreens";
@@ -32,7 +33,8 @@ export class RoleMenu {
     private readonly paymentIdCheckScreens: PaymentIdCheckScreens,
     private readonly reportScreens: ReportScreens,
     private readonly analyticsScreens: AnalyticsScreens,
-    private readonly checkHistoryScreens: CheckHistoryScreens
+    private readonly checkHistoryScreens: CheckHistoryScreens,
+    private readonly auditScreens: AuditScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -70,6 +72,7 @@ export class RoleMenu {
       console.log("4. Run Detection");
       console.log("5. Review Reports");
       console.log("6. Analytics");
+      console.log("7. Audit Logs");
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
@@ -133,6 +136,11 @@ export class RoleMenu {
 
       if (user.role === UserRole.Admin && choice === "6") {
         await this.analyticsScreens.open();
+        return true;
+      }
+
+      if (user.role === UserRole.Admin && choice === "7") {
+        this.auditScreens.showLogs();
         return true;
       }
 

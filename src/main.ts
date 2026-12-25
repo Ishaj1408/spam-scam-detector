@@ -2,6 +2,7 @@ import { AiServiceFactory } from "./ai/AiServiceFactory";
 import { AppConfig } from "./config/AppConfig";
 import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
+import { SqliteAuditLogRepository } from "./repositories/SqliteAuditLogRepository";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
 import { SqliteDetectionCheckRepository } from "./repositories/SqliteDetectionCheckRepository";
 import { SqliteReportAnalyticsRepository } from "./repositories/SqliteReportAnalyticsRepository";
@@ -11,6 +12,7 @@ import { SqliteScamReportRepository } from "./repositories/SqliteScamReportRepos
 import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AnalyticsService } from "./services/AnalyticsService";
+import { AuditService } from "./services/AuditService";
 import { AuthService } from "./services/AuthService";
 import { CheckHistoryService } from "./services/CheckHistoryService";
 import { DetectionService } from "./services/DetectionService";
@@ -37,16 +39,24 @@ async function startApplication(): Promise<void> {
   const database = new SqliteDatabase(config.databasePath);
   const users = new SqliteUserRepository(database);
   const sessions = new SessionService(config.sessionTimeoutMinutes);
+  const auditService = new AuditService(
+    new SqliteAuditLogRepository(database),
+    sessions
+  );
   const authService = new AuthService(
     users,
     new PasswordHasher(),
     sessions,
-    config
+    config,
+    () => new Date(),
+    auditService
   );
-  const userManagement = new UserManagementService(users, sessions);
+  const userManagement = new UserManagementService(users, sessions, auditService);
   const sourceLists = new SourceListService(
     new SqliteSourceListRepository(database),
-    sessions
+    sessions,
+    () => new Date(),
+    auditService
   );
   const reportCounts = new SqliteReportCountRepository(database);
   const scamReports = new SqliteScamReportRepository(database);
@@ -84,7 +94,8 @@ async function startApplication(): Promise<void> {
     ruleConfig.reportDuplicateWindowHours,
     () => new Date(),
     notificationService,
-    ruleConfig.reportCountThreshold
+    ruleConfig.reportCountThreshold,
+    auditService
   );
   const emailCheckService = new EmailCheckService(detectionService);
   const messageCheckService = new MessageCheckService(detectionService);
@@ -92,11 +103,20 @@ async function startApplication(): Promise<void> {
   const urlCheckService = new UrlCheckService(detectionService);
   const paymentIdCheckService = new PaymentIdCheckService(detectionService);
   const detectionChecks = new SqliteDetectionCheckRepository(database);
-  const checkHistoryService = new CheckHistoryService(detectionChecks, sessions);
+  const checkHistoryService = new CheckHistoryService(
+    detectionChecks,
+    sessions,
+    () => new Date(),
+    auditService
+  );
   const analyticsService = new AnalyticsService(
     detectionChecks,
     new SqliteReportAnalyticsRepository(database),
-    sessions
+    sessions,
+    undefined,
+    undefined,
+    () => new Date(),
+    auditService
   );
   const consoleApp = new ConsoleApp(
     database,
@@ -114,7 +134,8 @@ async function startApplication(): Promise<void> {
     notificationService,
     explanationService,
     checkHistoryService,
-    analyticsService
+    analyticsService,
+    auditService
   );
 
   await consoleApp.start();
