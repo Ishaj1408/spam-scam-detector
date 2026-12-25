@@ -51,6 +51,7 @@ export interface RuleConfig {
   reportWindowHours: number;
   reportDuplicateWindowHours: number;
   pendingReviewDays: number;
+  maxAiScoreAdjustment: number;
   allowedCountryCodes: string[];
   premiumPhonePrefixes: string[];
 }

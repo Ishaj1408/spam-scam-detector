@@ -1,7 +1,10 @@
+import { GeminiAdapter } from "../../src/ai/GeminiAdapter";
+import { FetchHttpClient } from "../../src/ai/FetchHttpClient";
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
 import { ListKind } from "../../src/models/ListKind";
 import { SourceType } from "../../src/models/SourceType";
 import { DetectionService } from "../../src/services/DetectionService";
+import { ExplanationService } from "../../src/services/ExplanationService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
 import { MessageCheckService } from "../../src/services/MessageCheckService";
 import { PaymentIdCheckService } from "../../src/services/PaymentIdCheckService";
@@ -42,10 +45,18 @@ function createConsoleApp(
     loadRuleConfig().pendingReviewDays,
     () => context.now
   );
+  const ruleConfig = loadRuleConfig();
   const detectionService = new DetectionService(
-    loadRuleConfig(),
+    ruleConfig,
     context.sourceLists,
     context.reportCounts,
+    notificationService
+  );
+  const explanationService = new ExplanationService(
+    new GeminiAdapter(new FetchHttpClient(), "", "gemini-2.0-flash", 8000),
+    context.sessions,
+    ruleConfig.thresholds,
+    ruleConfig.maxAiScoreAdjustment,
     notificationService
   );
 
@@ -71,7 +82,8 @@ function createConsoleApp(
       notificationService,
       loadRuleConfig().reportCountThreshold
     ),
-    notificationService
+    notificationService,
+    explanationService
   );
 }
 
@@ -119,6 +131,11 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
     expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
     expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
+    expect(logSpy).toHaveBeenCalledWith(
+      "AI assistant unavailable. Showing rule-based results."
+    );
+    expect(logSpy).toHaveBeenCalledWith("AI Explanation:");
+    expect(logSpy).toHaveBeenCalledWith("--- AI Review Assistant ---");
 
     logSpy.mockRestore();
     context.close();

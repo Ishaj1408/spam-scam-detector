@@ -1,3 +1,4 @@
+import { AiServiceFactory } from "./ai/AiServiceFactory";
 import { AppConfig } from "./config/AppConfig";
 import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
@@ -9,6 +10,7 @@ import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepos
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AuthService } from "./services/AuthService";
 import { DetectionService } from "./services/DetectionService";
+import { ExplanationService } from "./services/ExplanationService";
 import { EmailCheckService } from "./services/EmailCheckService";
 import { MessageCheckService } from "./services/MessageCheckService";
 import { PaymentIdCheckService } from "./services/PaymentIdCheckService";
@@ -63,6 +65,13 @@ async function startApplication(): Promise<void> {
     reportCounts,
     notificationService
   );
+  const explanationService = new ExplanationService(
+    new AiServiceFactory().create(config),
+    sessions,
+    ruleConfig.thresholds,
+    ruleConfig.maxAiScoreAdjustment,
+    notificationService
+  );
   const reportService = new ReportService(
     scamReports,
     reportCounts,
@@ -91,7 +100,8 @@ async function startApplication(): Promise<void> {
     urlCheckService,
     paymentIdCheckService,
     reportService,
-    notificationService
+    notificationService,
+    explanationService
   );
 
   await consoleApp.start();

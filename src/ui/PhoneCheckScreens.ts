@@ -1,4 +1,6 @@
+import { CheckOutcome } from "../models/CheckOutcome";
 import { PhoneCheckRequest } from "../models/PhoneCheckRequest";
+import { ExplanationService } from "../services/ExplanationService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
 import { isValidPhoneFormat } from "../utils/PhoneValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
@@ -8,6 +10,7 @@ export class PhoneCheckScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
     private readonly phoneCheckService: PhoneCheckService,
+    private readonly explanationService: ExplanationService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -18,8 +21,13 @@ export class PhoneCheckScreens {
       return;
     }
 
-    const result = this.phoneCheckService.check(new PhoneCheckRequest(phoneNumber));
-    this.resultPrinter.print(result);
+    const request = new PhoneCheckRequest(phoneNumber);
+    const result = this.phoneCheckService.check(request);
+    const analysis = await this.explanationService.explainCheck(
+      this.phoneCheckService.toCheckInput(request),
+      result
+    );
+    this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 
   private async readValidNumber(): Promise<string> {

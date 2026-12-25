@@ -68,6 +68,11 @@ export class ReportService {
     return this.reports.listByStatus(ReportStatus.Pending);
   }
 
+  public getPendingReport(reportId: string): ScamReport {
+    this.assertCanReview();
+    return this.requirePendingReport(reportId);
+  }
+
   public confirm(reportId: string): ScamReport {
     const reviewer = this.assertCanReview();
     const report = this.requirePendingReport(reportId);

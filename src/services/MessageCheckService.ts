@@ -12,9 +12,11 @@ export class MessageCheckService {
   public check(request: MessageCheckRequest): DetectionResult {
     this.assertValidRequest(request);
 
-    return this.detectionService.detect(
-      new CheckInput(InputType.Message, "", "", request.body.trim())
-    );
+    return this.detectionService.detect(this.toCheckInput(request));
+  }
+
+  public toCheckInput(request: MessageCheckRequest): CheckInput {
+    return new CheckInput(InputType.Message, "", "", request.body.trim());
   }
 
   public extractLinks(request: MessageCheckRequest): string[] {

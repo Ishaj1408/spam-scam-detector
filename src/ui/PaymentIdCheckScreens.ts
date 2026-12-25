@@ -1,4 +1,6 @@
+import { CheckOutcome } from "../models/CheckOutcome";
 import { PaymentIdCheckRequest } from "../models/PaymentIdCheckRequest";
+import { ExplanationService } from "../services/ExplanationService";
 import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { isValidPaymentIdFormat } from "../utils/PaymentIdValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
@@ -8,6 +10,7 @@ export class PaymentIdCheckScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
     private readonly paymentIdCheckService: PaymentIdCheckService,
+    private readonly explanationService: ExplanationService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -18,10 +21,13 @@ export class PaymentIdCheckScreens {
       return;
     }
 
-    const result = this.paymentIdCheckService.check(
-      new PaymentIdCheckRequest(paymentId)
+    const request = new PaymentIdCheckRequest(paymentId);
+    const result = this.paymentIdCheckService.check(request);
+    const analysis = await this.explanationService.explainCheck(
+      this.paymentIdCheckService.toCheckInput(request),
+      result
     );
-    this.resultPrinter.print(result);
+    this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 
   private async readValidPaymentId(): Promise<string> {

@@ -12,17 +12,19 @@ export class PaymentIdCheckService {
   public check(request: PaymentIdCheckRequest): DetectionResult {
     this.assertValidRequest(request);
 
-    return this.detectionService.detect(
-      new CheckInput(
-        InputType.PaymentId,
-        "",
-        "",
-        "",
-        [],
-        "",
-        "",
-        request.paymentId.trim()
-      )
+    return this.detectionService.detect(this.toCheckInput(request));
+  }
+
+  public toCheckInput(request: PaymentIdCheckRequest): CheckInput {
+    return new CheckInput(
+      InputType.PaymentId,
+      "",
+      "",
+      "",
+      [],
+      "",
+      "",
+      request.paymentId.trim()
     );
   }
 

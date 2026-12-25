@@ -10,6 +10,9 @@ export class AppConfig {
   public readonly aiProvider: AiProviderName;
   public readonly geminiApiKey: string;
   public readonly groqApiKey: string;
+  public readonly geminiModel: string;
+  public readonly groqModel: string;
+  public readonly aiTimeoutMs: number;
   public readonly notificationLogPath: string;
   public readonly adminName: string;
   public readonly adminEmail: string;
@@ -21,6 +24,9 @@ export class AppConfig {
     aiProvider: AiProviderName;
     geminiApiKey: string;
     groqApiKey: string;
+    geminiModel: string;
+    groqModel: string;
+    aiTimeoutMs: number;
     notificationLogPath: string;
     adminName: string;
     adminEmail: string;
@@ -31,6 +37,9 @@ export class AppConfig {
     this.aiProvider = values.aiProvider;
     this.geminiApiKey = values.geminiApiKey;
     this.groqApiKey = values.groqApiKey;
+    this.geminiModel = values.geminiModel;
+    this.groqModel = values.groqModel;
+    this.aiTimeoutMs = values.aiTimeoutMs;
     this.notificationLogPath = values.notificationLogPath;
     this.adminName = values.adminName;
     this.adminEmail = values.adminEmail;
@@ -55,6 +64,19 @@ export class AppConfig {
       aiProvider: AppConfig.readAiProvider(environment.AI_PROVIDER),
       geminiApiKey: environment.GEMINI_API_KEY ?? "",
       groqApiKey: environment.GROQ_API_KEY ?? "",
+      geminiModel: AppConfig.readText(
+        environment.GEMINI_MODEL,
+        "gemini-2.0-flash"
+      ),
+      groqModel: AppConfig.readText(
+        environment.GROQ_MODEL,
+        "llama-3.1-8b-instant"
+      ),
+      aiTimeoutMs: AppConfig.readPositiveInteger(
+        environment.AI_TIMEOUT_MS,
+        8000,
+        "AI_TIMEOUT_MS"
+      ),
       notificationLogPath: AppConfig.readPath(
         environment.NOTIFICATION_LOG_PATH,
         "logs/notifications.log"

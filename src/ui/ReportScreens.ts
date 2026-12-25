@@ -2,6 +2,7 @@ import { ReportRequest } from "../models/ReportRequest";
 import { ScamReport } from "../models/ScamReport";
 import { parseSourceType, SourceType } from "../models/SourceType";
 import { UserRole } from "../models/UserRole";
+import { ExplanationService } from "../services/ExplanationService";
 import { ReportService } from "../services/ReportService";
 import { isReportableSourceType, isValidReportValue } from "../utils/ReportValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
@@ -9,7 +10,8 @@ import { ConsolePrompt } from "./ConsolePrompt";
 export class ReportScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
-    private readonly reports: ReportService
+    private readonly reports: ReportService,
+    private readonly explanationService: ExplanationService
   ) {}
 
   public async open(role: UserRole): Promise<void> {
@@ -55,6 +57,8 @@ export class ReportScreens {
     if (reportId === "") {
       return;
     }
+
+    await this.showReviewAdvice(reportId);
 
     const decision = (await this.prompt.ask("Confirm or reject (C/R): "))
       .trim()
@@ -162,6 +166,18 @@ export class ReportScreens {
     }
 
     return "";
+  }
+
+  private async showReviewAdvice(reportId: string): Promise<void> {
+    const report = this.reports.getPendingReport(reportId);
+    const advice = await this.explanationService.reviewReport(report);
+    console.log("--- AI Review Assistant ---");
+    console.log(`Suggested Category: ${advice.category}`);
+    console.log(advice.explanation);
+    console.log(`Recommendation: ${advice.reviewRecommendation}`);
+    console.log(`Blacklist source: ${advice.shouldBlacklist ? "Yes" : "No"}`);
+    console.log(advice.reason);
+    console.log("The analyst always makes the final decision.");
   }
 
   private printReports(reports: ScamReport[]): void {

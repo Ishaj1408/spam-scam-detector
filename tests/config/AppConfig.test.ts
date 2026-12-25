@@ -8,6 +8,8 @@ describe("AppConfig", () => {
     expect(config.databasePath).toContain("spam-scam-detector.db");
     expect(config.sessionTimeoutMinutes).toBe(15);
     expect(config.aiProvider).toBe("gemini");
+    expect(config.geminiModel).toBe("gemini-2.0-flash");
+    expect(config.aiTimeoutMs).toBe(8000);
     expect(config.notificationLogPath).toContain("notifications.log");
   });
 
