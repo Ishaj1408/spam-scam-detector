@@ -12,6 +12,7 @@ import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
 import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
+import { ReportScreens } from "./ReportScreens";
 import { UrlCheckScreens } from "./UrlCheckScreens";
 
 export class RoleMenu {
@@ -26,7 +27,8 @@ export class RoleMenu {
     private readonly messageCheckScreens: MessageCheckScreens,
     private readonly phoneCheckScreens: PhoneCheckScreens,
     private readonly urlCheckScreens: UrlCheckScreens,
-    private readonly paymentIdCheckScreens: PaymentIdCheckScreens
+    private readonly paymentIdCheckScreens: PaymentIdCheckScreens,
+    private readonly reportScreens: ReportScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -62,15 +64,16 @@ export class RoleMenu {
       console.log("2. Manage Blacklist");
       console.log("3. Manage Whitelist");
       console.log("4. Run Detection");
+      console.log("5. Review Reports");
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
       console.log("3. Check Number");
       console.log("4. Check URL");
       console.log("5. Check Payment ID");
+      console.log("6. Reports");
       if (role === UserRole.Analyst) {
-        console.log("6. Add to Blacklist");
-        console.log("7. View Blacklist");
+        console.log("7. Blacklist");
       }
     }
 
@@ -106,18 +109,23 @@ export class RoleMenu {
         return true;
       }
 
-      if (user.role === UserRole.Analyst && choice === "6") {
-        await this.sourceListScreens.addBlacklistEntry();
-        return true;
-      }
-
       if (user.role === UserRole.Analyst && choice === "7") {
-        this.sourceListScreens.viewBlacklist();
+        await this.sourceListScreens.manageAnalystBlacklist();
         return true;
       }
 
       if (user.role === UserRole.Admin && choice === "4") {
         await this.detectionScreens.runSelectedCheck();
+        return true;
+      }
+
+      if (user.role === UserRole.Admin && choice === "5") {
+        await this.reportScreens.reviewPendingReports();
+        return true;
+      }
+
+      if (user.role !== UserRole.Admin && choice === "6") {
+        await this.reportScreens.open(user.role);
         return true;
       }
 

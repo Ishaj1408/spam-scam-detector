@@ -49,6 +49,7 @@ export interface RuleConfig {
   reportCountThreshold: number;
   reportBurstThreshold: number;
   reportWindowHours: number;
+  reportDuplicateWindowHours: number;
   allowedCountryCodes: string[];
   premiumPhonePrefixes: string[];
 }

@@ -3,6 +3,7 @@ import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
 import { SqliteReportCountRepository } from "./repositories/SqliteReportCountRepository";
+import { SqliteScamReportRepository } from "./repositories/SqliteScamReportRepository";
 import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AuthService } from "./services/AuthService";
@@ -11,6 +12,7 @@ import { EmailCheckService } from "./services/EmailCheckService";
 import { MessageCheckService } from "./services/MessageCheckService";
 import { PaymentIdCheckService } from "./services/PaymentIdCheckService";
 import { PhoneCheckService } from "./services/PhoneCheckService";
+import { ReportService } from "./services/ReportService";
 import { UrlCheckService } from "./services/UrlCheckService";
 import { SessionService } from "./services/SessionService";
 import { SourceListService } from "./services/SourceListService";
@@ -36,10 +38,18 @@ async function startApplication(): Promise<void> {
     sessions
   );
   const reportCounts = new SqliteReportCountRepository(database);
+  const ruleConfig = loadRuleConfig();
   const detectionService = new DetectionService(
-    loadRuleConfig(),
+    ruleConfig,
     sourceLists,
     reportCounts
+  );
+  const reportService = new ReportService(
+    new SqliteScamReportRepository(database),
+    reportCounts,
+    sourceLists,
+    sessions,
+    ruleConfig.reportDuplicateWindowHours
   );
   const emailCheckService = new EmailCheckService(detectionService);
   const messageCheckService = new MessageCheckService(detectionService);
@@ -57,7 +67,8 @@ async function startApplication(): Promise<void> {
     messageCheckService,
     phoneCheckService,
     urlCheckService,
-    paymentIdCheckService
+    paymentIdCheckService,
+    reportService
   );
 
   await consoleApp.start();

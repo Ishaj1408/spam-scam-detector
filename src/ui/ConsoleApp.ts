@@ -7,6 +7,7 @@ import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { SessionService } from "../services/SessionService";
+import { ReportService } from "../services/ReportService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
 import { AuthScreens } from "./AuthScreens";
@@ -15,6 +16,7 @@ import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
+import { ReportScreens } from "./ReportScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
@@ -32,7 +34,8 @@ export class ConsoleApp {
     private readonly messageCheckService: MessageCheckService,
     private readonly phoneCheckService: PhoneCheckService,
     private readonly urlCheckService: UrlCheckService,
-    private readonly paymentIdCheckService: PaymentIdCheckService
+    private readonly paymentIdCheckService: PaymentIdCheckService,
+    private readonly reportService: ReportService
   ) {}
 
   public async start(): Promise<void> {
@@ -61,6 +64,7 @@ export class ConsoleApp {
       this.prompt,
       this.paymentIdCheckService
     );
+    const reportScreens = new ReportScreens(this.prompt, this.reportService);
     const roleMenu = new RoleMenu(
       this.prompt,
       this.authService,
@@ -79,7 +83,8 @@ export class ConsoleApp {
       messageCheckScreens,
       phoneCheckScreens,
       urlCheckScreens,
-      paymentIdCheckScreens
+      paymentIdCheckScreens,
+      reportScreens
     );
 
     let keepRunning = true;

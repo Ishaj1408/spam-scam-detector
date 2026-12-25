@@ -2,6 +2,7 @@ import { AppConfig } from "../../src/config/AppConfig";
 import { SchemaInitializer } from "../../src/repositories/SchemaInitializer";
 import { SqliteDatabase } from "../../src/repositories/SqliteDatabase";
 import { SqliteReportCountRepository } from "../../src/repositories/SqliteReportCountRepository";
+import { SqliteScamReportRepository } from "../../src/repositories/SqliteScamReportRepository";
 import { SqliteSourceListRepository } from "../../src/repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "../../src/repositories/SqliteUserRepository";
 import { AuthService } from "../../src/services/AuthService";
@@ -18,6 +19,7 @@ export class AuthTestContext {
   public readonly userManagement: UserManagementService;
   public readonly sourceLists: SourceListService;
   public readonly reportCounts: SqliteReportCountRepository;
+  public readonly scamReports: SqliteScamReportRepository;
   public now: Date;
 
   public constructor() {
@@ -46,6 +48,7 @@ export class AuthTestContext {
       () => this.now
     );
     this.reportCounts = new SqliteReportCountRepository(this.database);
+    this.scamReports = new SqliteScamReportRepository(this.database);
     this.authService.ensureDefaultAdmin();
   }
 

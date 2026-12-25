@@ -58,6 +58,40 @@ export class SourceListService {
     return this.sourceLists.listByKind(listKind);
   }
 
+  public ensureBlacklisted(
+    sourceType: SourceType,
+    value: string,
+    reason: string
+  ): void {
+    const currentUser = this.sessions.requireUser();
+    if (currentUser.role !== UserRole.Admin && currentUser.role !== UserRole.Analyst) {
+      throw new AppError("Only an admin or analyst can add blacklist entries.");
+    }
+
+    const normalizedValue = normalizeSourceValue(sourceType, value);
+    const existing = this.sourceLists.findAnyMatch(sourceType, normalizedValue);
+    if (existing.found && existing.getValue().listKind === ListKind.Blacklist) {
+      return;
+    }
+    if (existing.found) {
+      throw new AppError(
+        `${normalizedValue} is already on the ${existing.getValue().listKind.toLowerCase()}.`
+      );
+    }
+
+    this.sourceLists.save(
+      new SourceListEntry(
+        this.sourceLists.nextEntryId(),
+        ListKind.Blacklist,
+        sourceType,
+        normalizedValue,
+        reason.trim() === "" ? "No reason provided" : reason.trim(),
+        currentUser.id,
+        this.clock().toISOString()
+      )
+    );
+  }
+
   public checkSource(sourceType: SourceType, value: string): SourceMatchStatus {
     const normalizedValue = normalizeSourceValue(sourceType, value);
     const lookup = this.sourceLists.findAnyMatch(sourceType, normalizedValue);
