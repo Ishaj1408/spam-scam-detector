@@ -1,0 +1,75 @@
+import { CheckInput } from "../models/CheckInput";
+import { InputType } from "../models/InputType";
+import { DetectionService } from "../services/DetectionService";
+import { ConsolePrompt } from "./ConsolePrompt";
+import { EmailCheckScreens } from "./EmailCheckScreens";
+import { MessageCheckScreens } from "./MessageCheckScreens";
+import { PhoneCheckScreens } from "./PhoneCheckScreens";
+import { ResultPrinter } from "./ResultPrinter";
+
+export class DetectionScreens {
+  public constructor(
+    private readonly prompt: ConsolePrompt,
+    private readonly detectionService: DetectionService,
+    private readonly emailCheckScreens: EmailCheckScreens,
+    private readonly messageCheckScreens: MessageCheckScreens,
+    private readonly phoneCheckScreens: PhoneCheckScreens,
+    private readonly resultPrinter: ResultPrinter = new ResultPrinter()
+  ) {}
+
+  public async runCheck(inputType: InputType): Promise<void> {
+    if (inputType === InputType.Email) {
+      await this.emailCheckScreens.checkEmail();
+      return;
+    }
+
+    if (inputType === InputType.Message) {
+      await this.messageCheckScreens.checkMessage();
+      return;
+    }
+
+    if (inputType === InputType.Phone) {
+      await this.phoneCheckScreens.checkNumber();
+      return;
+    }
+
+    const input = await this.readInput(inputType);
+    const result = this.detectionService.detect(input);
+    this.resultPrinter.print(result);
+  }
+
+  public async runSelectedCheck(): Promise<void> {
+    console.log("1. Email");
+    console.log("2. Message");
+    console.log("3. Phone");
+    console.log("4. URL");
+    console.log("5. Payment ID");
+    const choice = (await this.prompt.ask("Enter check type: ")).trim();
+    const inputType = this.toInputType(choice);
+    if (!inputType) {
+      console.log("Please enter a valid check type.");
+      return;
+    }
+
+    await this.runCheck(inputType);
+  }
+
+  private async readInput(inputType: InputType): Promise<CheckInput> {
+    if (inputType === InputType.Url) {
+      const url = await this.prompt.ask("Enter URL: ");
+      return new CheckInput(InputType.Url, "", "", "", [], "", url);
+    }
+
+    const paymentId = await this.prompt.ask("Enter Payment ID: ");
+    return new CheckInput(InputType.PaymentId, "", "", "", [], "", "", paymentId);
+  }
+
+  private toInputType(choice: string): InputType | undefined {
+    if (choice === "1") return InputType.Email;
+    if (choice === "2") return InputType.Message;
+    if (choice === "3") return InputType.Phone;
+    if (choice === "4") return InputType.Url;
+    if (choice === "5") return InputType.PaymentId;
+    return undefined;
+  }
+}
