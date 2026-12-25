@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is Check Message: SMS or chat text, scam phrases, impersonation, and extracted numbers and URLs.
+This repository is built one feature at a time. The current branch is Check Number: format validation, blacklist and whitelist, report counts, and risky phone patterns.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, users and analysts can choose Check Email or Check Message. Each check prints a score, verdict, and triggered rules.
+After login, users and analysts can choose Check Email, Check Message, or Check Number. Each check prints a score, verdict, and triggered rules.
 
 ## Test
 
@@ -74,4 +74,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Check Message is complete. The next feature is Check Number.
+Check Number is complete. The next feature is Check URL.

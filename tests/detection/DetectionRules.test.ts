@@ -97,10 +97,17 @@ describe("Detection rules", () => {
   });
 
   it("creates only the rules that apply to the input type", () => {
-    const factory = new DetectorFactory(config, {
-      checkSource: (_sourceType: SourceType, _value: string) =>
-        SourceMatchStatus.Unknown,
-    });
+    const factory = new DetectorFactory(
+      config,
+      {
+        checkSource: (_sourceType: SourceType, _value: string) =>
+          SourceMatchStatus.Unknown,
+      },
+      {
+        countReports: () => 0,
+        countRecentReports: () => 0,
+      }
+    );
 
     const emailRuleIds = factory.createRules(InputType.Email).map((rule) => rule.id);
     const messageRuleIds = factory
@@ -123,7 +130,13 @@ describe("Detection rules", () => {
       ])
     );
     expect(phoneRuleIds).toEqual(
-      expect.arrayContaining(["blacklisted-source", "invalid-phone"])
+      expect.arrayContaining([
+        "blacklisted-source",
+        "invalid-phone",
+        "reported-source",
+        "unusual-country-code",
+        "risky-phone-pattern",
+      ])
     );
     expect(phoneRuleIds).not.toContain("lookalike-domain");
   });

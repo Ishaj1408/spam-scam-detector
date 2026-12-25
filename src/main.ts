@@ -2,12 +2,14 @@ import { AppConfig } from "./config/AppConfig";
 import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
+import { SqliteReportCountRepository } from "./repositories/SqliteReportCountRepository";
 import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AuthService } from "./services/AuthService";
 import { DetectionService } from "./services/DetectionService";
 import { EmailCheckService } from "./services/EmailCheckService";
 import { MessageCheckService } from "./services/MessageCheckService";
+import { PhoneCheckService } from "./services/PhoneCheckService";
 import { SessionService } from "./services/SessionService";
 import { SourceListService } from "./services/SourceListService";
 import { UserManagementService } from "./services/UserManagementService";
@@ -31,9 +33,15 @@ async function startApplication(): Promise<void> {
     new SqliteSourceListRepository(database),
     sessions
   );
-  const detectionService = new DetectionService(loadRuleConfig(), sourceLists);
+  const reportCounts = new SqliteReportCountRepository(database);
+  const detectionService = new DetectionService(
+    loadRuleConfig(),
+    sourceLists,
+    reportCounts
+  );
   const emailCheckService = new EmailCheckService(detectionService);
   const messageCheckService = new MessageCheckService(detectionService);
+  const phoneCheckService = new PhoneCheckService(detectionService);
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
@@ -43,7 +51,8 @@ async function startApplication(): Promise<void> {
     sourceLists,
     detectionService,
     emailCheckService,
-    messageCheckService
+    messageCheckService,
+    phoneCheckService
   );
 
   await consoleApp.start();

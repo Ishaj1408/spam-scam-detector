@@ -4,6 +4,7 @@ import { AuthService } from "../services/AuthService";
 import { DetectionService } from "../services/DetectionService";
 import { EmailCheckService } from "../services/EmailCheckService";
 import { MessageCheckService } from "../services/MessageCheckService";
+import { PhoneCheckService } from "../services/PhoneCheckService";
 import { SessionService } from "../services/SessionService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
@@ -12,6 +13,7 @@ import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
+import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
 
@@ -25,7 +27,8 @@ export class ConsoleApp {
     private readonly sourceLists: SourceListService,
     private readonly detectionService: DetectionService,
     private readonly emailCheckService: EmailCheckService,
-    private readonly messageCheckService: MessageCheckService
+    private readonly messageCheckService: MessageCheckService,
+    private readonly phoneCheckService: PhoneCheckService
   ) {}
 
   public async start(): Promise<void> {
@@ -42,6 +45,10 @@ export class ConsoleApp {
       this.prompt,
       this.messageCheckService
     );
+    const phoneCheckScreens = new PhoneCheckScreens(
+      this.prompt,
+      this.phoneCheckService
+    );
     const roleMenu = new RoleMenu(
       this.prompt,
       this.authService,
@@ -52,10 +59,12 @@ export class ConsoleApp {
         this.prompt,
         this.detectionService,
         emailCheckScreens,
-        messageCheckScreens
+        messageCheckScreens,
+        phoneCheckScreens
       ),
       emailCheckScreens,
-      messageCheckScreens
+      messageCheckScreens,
+      phoneCheckScreens
     );
 
     let keepRunning = true;

@@ -14,7 +14,11 @@ describe("MessageCheckService", () => {
   beforeEach(() => {
     context = new AuthTestContext();
     messageCheckService = new MessageCheckService(
-      new DetectionService(loadRuleConfig(), context.sourceLists)
+      new DetectionService(
+        loadRuleConfig(),
+        context.sourceLists,
+        context.reportCounts
+      )
     );
   });
 

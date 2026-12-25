@@ -15,7 +15,11 @@ describe("EmailCheckService", () => {
   beforeEach(() => {
     context = new AuthTestContext();
     emailCheckService = new EmailCheckService(
-      new DetectionService(loadRuleConfig(), context.sourceLists)
+      new DetectionService(
+        loadRuleConfig(),
+        context.sourceLists,
+        context.reportCounts
+      )
     );
   });
 

@@ -1,10 +1,15 @@
 import { InputType } from "../models/InputType";
 import { IDetectionRule } from "./IDetectionRule";
 import { RuleConfig } from "./RuleConfig";
+import { ReportCountLookup } from "./ReportCountLookup";
 import { SourceLookup } from "./SourceLookup";
 import { AttachmentRiskRule } from "./rules/AttachmentRiskRule";
 import { BlacklistedSourceRule } from "./rules/BlacklistedSourceRule";
 import { InvalidPhoneRule } from "./rules/InvalidPhoneRule";
+import { ReportBurstRule } from "./rules/ReportBurstRule";
+import { ReportedSourceRule } from "./rules/ReportedSourceRule";
+import { RiskyPhonePatternRule } from "./rules/RiskyPhonePatternRule";
+import { UnusualCountryCodeRule } from "./rules/UnusualCountryCodeRule";
 import { LookalikeDomainRule } from "./rules/LookalikeDomainRule";
 import { PaymentIdPatternRule } from "./rules/PaymentIdPatternRule";
 import { ShortenedUrlRule } from "./rules/ShortenedUrlRule";
@@ -19,7 +24,8 @@ import {
 export class DetectorFactory {
   public constructor(
     private readonly config: RuleConfig,
-    private readonly sourceLookup: SourceLookup
+    private readonly sourceLookup: SourceLookup,
+    private readonly reportCounts: ReportCountLookup
   ) {}
 
   public createRules(inputType: InputType): IDetectionRule[] {
@@ -33,6 +39,10 @@ export class DetectorFactory {
       new ShortenedUrlRule(this.config),
       new AttachmentRiskRule(this.config),
       new InvalidPhoneRule(this.config),
+      new ReportedSourceRule(this.reportCounts, this.config),
+      new ReportBurstRule(this.reportCounts, this.config),
+      new UnusualCountryCodeRule(this.config),
+      new RiskyPhonePatternRule(this.config),
       new PaymentIdPatternRule(this.config),
       new IpBasedUrlRule(this.config),
       new SuspiciousTldRule(this.config),

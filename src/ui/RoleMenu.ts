@@ -10,6 +10,7 @@ import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
+import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
 
 export class RoleMenu {
@@ -21,7 +22,8 @@ export class RoleMenu {
     private readonly sourceListScreens: SourceListScreens,
     private readonly detectionScreens: DetectionScreens,
     private readonly emailCheckScreens: EmailCheckScreens,
-    private readonly messageCheckScreens: MessageCheckScreens
+    private readonly messageCheckScreens: MessageCheckScreens,
+    private readonly phoneCheckScreens: PhoneCheckScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -125,7 +127,7 @@ export class RoleMenu {
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "3") {
-        await this.detectionScreens.runCheck(InputType.Phone);
+        await this.phoneCheckScreens.checkNumber();
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "4") {

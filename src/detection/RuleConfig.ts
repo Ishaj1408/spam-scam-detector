@@ -24,6 +24,10 @@ export interface RuleWeights {
   excessiveSubdomains: number;
   suspiciousPaymentId: number;
   invalidPhone: number;
+  reportedSource: number;
+  reportBurst: number;
+  unusualCountryCode: number;
+  riskyPhonePattern: number;
 }
 
 export interface RuleConfig {
@@ -42,6 +46,11 @@ export interface RuleConfig {
   riskyExtensions: string[];
   paymentIdKeywords: string[];
   maxSubdomains: number;
+  reportCountThreshold: number;
+  reportBurstThreshold: number;
+  reportWindowHours: number;
+  allowedCountryCodes: string[];
+  premiumPhonePrefixes: string[];
 }
 
 export function loadRuleConfig(

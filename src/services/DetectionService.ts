@@ -1,5 +1,6 @@
 import { DetectionEngine } from "../detection/DetectionEngine";
 import { DetectorFactory } from "../detection/DetectorFactory";
+import { ReportCountLookup } from "../detection/ReportCountLookup";
 import { RuleConfig } from "../detection/RuleConfig";
 import { SourceLookup } from "../detection/SourceLookup";
 import { CheckInput } from "../models/CheckInput";
@@ -16,9 +17,10 @@ export class DetectionService {
 
   public constructor(
     private readonly config: RuleConfig,
-    private readonly sourceLookup: SourceLookup
+    private readonly sourceLookup: SourceLookup,
+    reportCounts: ReportCountLookup
   ) {
-    this.factory = new DetectorFactory(config, sourceLookup);
+    this.factory = new DetectorFactory(config, sourceLookup, reportCounts);
   }
 
   public detect(input: CheckInput): DetectionResult {

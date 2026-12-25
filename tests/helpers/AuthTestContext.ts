@@ -1,6 +1,7 @@
 import { AppConfig } from "../../src/config/AppConfig";
 import { SchemaInitializer } from "../../src/repositories/SchemaInitializer";
 import { SqliteDatabase } from "../../src/repositories/SqliteDatabase";
+import { SqliteReportCountRepository } from "../../src/repositories/SqliteReportCountRepository";
 import { SqliteSourceListRepository } from "../../src/repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "../../src/repositories/SqliteUserRepository";
 import { AuthService } from "../../src/services/AuthService";
@@ -16,6 +17,7 @@ export class AuthTestContext {
   public readonly authService: AuthService;
   public readonly userManagement: UserManagementService;
   public readonly sourceLists: SourceListService;
+  public readonly reportCounts: SqliteReportCountRepository;
   public now: Date;
 
   public constructor() {
@@ -43,6 +45,7 @@ export class AuthTestContext {
       this.sessions,
       () => this.now
     );
+    this.reportCounts = new SqliteReportCountRepository(this.database);
     this.authService.ensureDefaultAdmin();
   }
 

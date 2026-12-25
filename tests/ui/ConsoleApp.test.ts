@@ -1,7 +1,10 @@
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
+import { ListKind } from "../../src/models/ListKind";
+import { SourceType } from "../../src/models/SourceType";
 import { DetectionService } from "../../src/services/DetectionService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
 import { MessageCheckService } from "../../src/services/MessageCheckService";
+import { PhoneCheckService } from "../../src/services/PhoneCheckService";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
 import { ConsolePrompt } from "../../src/ui/ConsolePrompt";
 import { AuthTestContext } from "../helpers/AuthTestContext";
@@ -26,7 +29,8 @@ function createConsoleApp(
 ): ConsoleApp {
   const detectionService = new DetectionService(
     loadRuleConfig(),
-    context.sourceLists
+    context.sourceLists,
+    context.reportCounts
   );
 
   return new ConsoleApp(
@@ -38,7 +42,8 @@ function createConsoleApp(
     context.sourceLists,
     detectionService,
     new EmailCheckService(detectionService),
-    new MessageCheckService(detectionService)
+    new MessageCheckService(detectionService),
+    new PhoneCheckService(detectionService)
   );
 }
 
@@ -148,6 +153,45 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
     expect(logSpy).toHaveBeenCalledWith("[+20] Lottery or prize language");
     expect(logSpy).toHaveBeenCalledWith("[+30] OTP or PIN request");
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("lets a user check a number from the user menu", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    context.sourceLists.addEntry(
+      ListKind.Blacklist,
+      SourceType.Phone,
+      "+91 90000 00000",
+      "Reported scam number"
+    );
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "3",
+      "12345",
+      "+91 90000 00000",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("3. Check Number");
+    expect(logSpy).toHaveBeenCalledWith("--- Check Number ---");
+    expect(logSpy).toHaveBeenCalledWith(
+      "Number must contain 10 to 15 digits and may include +, spaces, or hyphens."
+    );
+    expect(logSpy).toHaveBeenCalledWith("[+70] Blacklisted number (+91 90000 00000)");
+    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
 
     logSpy.mockRestore();
     context.close();

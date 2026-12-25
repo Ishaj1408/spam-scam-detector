@@ -35,7 +35,7 @@ export class BlacklistedSourceRule implements IDetectionRule {
     return LookupResult.hit(
       new RuleHit(
         this.id,
-        "Blacklisted source",
+        this.ruleName(input),
         this.config.weights.blacklistedSource,
         match
       )
@@ -83,6 +83,12 @@ export class BlacklistedSourceRule implements IDetectionRule {
     }
 
     return "";
+  }
+
+  private ruleName(input: CheckInput): string {
+    return input.inputType === InputType.Phone
+      ? "Blacklisted number"
+      : "Blacklisted source";
   }
 
   private match(sourceType: SourceType, value: string): string {

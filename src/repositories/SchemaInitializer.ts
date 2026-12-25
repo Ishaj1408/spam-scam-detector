@@ -36,6 +36,14 @@ export class SchemaInitializer {
         created_at TEXT NOT NULL,
         UNIQUE (list_kind, source_type, value)
       );
+
+      CREATE TABLE IF NOT EXISTS source_reports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_type TEXT NOT NULL,
+        value TEXT NOT NULL,
+        reported_by TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
     `);
 
     this.database
