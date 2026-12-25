@@ -1,5 +1,6 @@
 import { CheckOutcome } from "../models/CheckOutcome";
 import { EmailCheckRequest } from "../models/EmailCheckRequest";
+import { CheckHistoryService } from "../services/CheckHistoryService";
 import { EmailCheckService } from "../services/EmailCheckService";
 import { ExplanationService } from "../services/ExplanationService";
 import { isValidEmail } from "../utils/AuthValidators";
@@ -11,6 +12,7 @@ export class EmailCheckScreens {
     private readonly prompt: ConsolePrompt,
     private readonly emailCheckService: EmailCheckService,
     private readonly explanationService: ExplanationService,
+    private readonly checkHistory: CheckHistoryService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -22,10 +24,9 @@ export class EmailCheckScreens {
     }
 
     const result = this.emailCheckService.check(request);
-    const analysis = await this.explanationService.explainCheck(
-      this.emailCheckService.toCheckInput(request),
-      result
-    );
+    const input = this.emailCheckService.toCheckInput(request);
+    const analysis = await this.explanationService.explainCheck(input, result);
+    this.checkHistory.record(input, result, analysis);
     this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 

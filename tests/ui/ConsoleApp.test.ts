@@ -3,6 +3,8 @@ import { FetchHttpClient } from "../../src/ai/FetchHttpClient";
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
 import { ListKind } from "../../src/models/ListKind";
 import { SourceType } from "../../src/models/SourceType";
+import { AnalyticsService } from "../../src/services/AnalyticsService";
+import { CheckHistoryService } from "../../src/services/CheckHistoryService";
 import { DetectionService } from "../../src/services/DetectionService";
 import { ExplanationService } from "../../src/services/ExplanationService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
@@ -83,7 +85,20 @@ function createConsoleApp(
       loadRuleConfig().reportCountThreshold
     ),
     notificationService,
-    explanationService
+    explanationService,
+    new CheckHistoryService(
+      context.detectionChecks,
+      context.sessions,
+      () => context.now
+    ),
+    new AnalyticsService(
+      context.detectionChecks,
+      context.reportAnalytics,
+      context.sessions,
+      undefined,
+      "data/exports-test",
+      () => context.now
+    )
   );
 }
 
@@ -375,6 +390,38 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("--- Unread Notifications ---");
     expect(logSpy).toHaveBeenCalledWith(
       "HIGH_RISK | CHECK | High-risk detection needs attention."
+    );
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("lets a user view saved check history", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "1",
+      "support@paypa1-secure.com",
+      "Your account is suspended",
+      "Click http://bit.ly/x9Kd to verify now or lose access.",
+      "",
+      "7",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("7. Check History");
+    expect(logSpy).toHaveBeenCalledWith("--- Check History ---");
+    expect(logSpy).toHaveBeenCalledWith(
+      "CHK-1001 | EMAIL | support@paypa1-secure.com | SPAM / SCAM | 88 | PHISHING"
     );
 
     logSpy.mockRestore();

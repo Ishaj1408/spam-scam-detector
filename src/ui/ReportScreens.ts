@@ -2,6 +2,7 @@ import { ReportRequest } from "../models/ReportRequest";
 import { ScamReport } from "../models/ScamReport";
 import { parseSourceType, SourceType } from "../models/SourceType";
 import { UserRole } from "../models/UserRole";
+import { AnalyticsScreens } from "./AnalyticsScreens";
 import { ExplanationService } from "../services/ExplanationService";
 import { ReportService } from "../services/ReportService";
 import { isReportableSourceType, isValidReportValue } from "../utils/ReportValidators";
@@ -11,7 +12,8 @@ export class ReportScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
     private readonly reports: ReportService,
-    private readonly explanationService: ExplanationService
+    private readonly explanationService: ExplanationService,
+    private readonly analyticsScreens: AnalyticsScreens
   ) {}
 
   public async open(role: UserRole): Promise<void> {
@@ -20,8 +22,11 @@ export class ReportScreens {
     console.log("2. My Reports");
     if (role === UserRole.Admin || role === UserRole.Analyst) {
       console.log("3. Review Pending Reports");
+      console.log("4. Analytics");
+      console.log("5. Back");
+    } else {
+      console.log("4. Back");
     }
-    console.log("4. Back");
 
     const choice = (await this.prompt.ask("Enter your choice: ")).trim();
     if (choice === "1") {
@@ -39,7 +44,14 @@ export class ReportScreens {
       await this.reviewPendingReports();
       return;
     }
-    if (choice !== "4") {
+    if (
+      choice === "4" &&
+      (role === UserRole.Admin || role === UserRole.Analyst)
+    ) {
+      await this.analyticsScreens.open();
+      return;
+    }
+    if (choice !== "4" && choice !== "5") {
       console.log("Please enter a valid reports option.");
     }
   }

@@ -1,7 +1,9 @@
 import { AppConfig } from "../../src/config/AppConfig";
 import { SchemaInitializer } from "../../src/repositories/SchemaInitializer";
 import { SqliteDatabase } from "../../src/repositories/SqliteDatabase";
+import { SqliteDetectionCheckRepository } from "../../src/repositories/SqliteDetectionCheckRepository";
 import { SqliteNotificationRepository } from "../../src/repositories/SqliteNotificationRepository";
+import { SqliteReportAnalyticsRepository } from "../../src/repositories/SqliteReportAnalyticsRepository";
 import { SqliteReportCountRepository } from "../../src/repositories/SqliteReportCountRepository";
 import { SqliteScamReportRepository } from "../../src/repositories/SqliteScamReportRepository";
 import { SqliteSourceListRepository } from "../../src/repositories/SqliteSourceListRepository";
@@ -22,6 +24,8 @@ export class AuthTestContext {
   public readonly reportCounts: SqliteReportCountRepository;
   public readonly scamReports: SqliteScamReportRepository;
   public readonly notifications: SqliteNotificationRepository;
+  public readonly detectionChecks: SqliteDetectionCheckRepository;
+  public readonly reportAnalytics: SqliteReportAnalyticsRepository;
   public now: Date;
 
   public constructor() {
@@ -52,6 +56,8 @@ export class AuthTestContext {
     this.reportCounts = new SqliteReportCountRepository(this.database);
     this.scamReports = new SqliteScamReportRepository(this.database);
     this.notifications = new SqliteNotificationRepository(this.database);
+    this.detectionChecks = new SqliteDetectionCheckRepository(this.database);
+    this.reportAnalytics = new SqliteReportAnalyticsRepository(this.database);
     this.authService.ensureDefaultAdmin();
   }
 

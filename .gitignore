@@ -6,3 +6,5 @@ coverage/
 *.db-journal
 logs/
 *.log
+data/exports/
+data/exports-test/

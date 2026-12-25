@@ -12,6 +12,8 @@ import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
 import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
+import { AnalyticsScreens } from "./AnalyticsScreens";
+import { CheckHistoryScreens } from "./CheckHistoryScreens";
 import { ReportScreens } from "./ReportScreens";
 import { UrlCheckScreens } from "./UrlCheckScreens";
 
@@ -28,7 +30,9 @@ export class RoleMenu {
     private readonly phoneCheckScreens: PhoneCheckScreens,
     private readonly urlCheckScreens: UrlCheckScreens,
     private readonly paymentIdCheckScreens: PaymentIdCheckScreens,
-    private readonly reportScreens: ReportScreens
+    private readonly reportScreens: ReportScreens,
+    private readonly analyticsScreens: AnalyticsScreens,
+    private readonly checkHistoryScreens: CheckHistoryScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -65,6 +69,7 @@ export class RoleMenu {
       console.log("3. Manage Whitelist");
       console.log("4. Run Detection");
       console.log("5. Review Reports");
+      console.log("6. Analytics");
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
@@ -74,6 +79,8 @@ export class RoleMenu {
       console.log("6. Reports");
       if (role === UserRole.Analyst) {
         console.log("7. Blacklist");
+      } else {
+        console.log("7. Check History");
       }
     }
 
@@ -121,6 +128,16 @@ export class RoleMenu {
 
       if (user.role === UserRole.Admin && choice === "5") {
         await this.reportScreens.reviewPendingReports();
+        return true;
+      }
+
+      if (user.role === UserRole.Admin && choice === "6") {
+        await this.analyticsScreens.open();
+        return true;
+      }
+
+      if (user.role === UserRole.User && choice === "7") {
+        this.checkHistoryScreens.showOwnHistory();
         return true;
       }
 

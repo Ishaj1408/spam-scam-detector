@@ -7,12 +7,16 @@ import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { SessionService } from "../services/SessionService";
+import { AnalyticsService } from "../services/AnalyticsService";
+import { CheckHistoryService } from "../services/CheckHistoryService";
 import { ExplanationService } from "../services/ExplanationService";
 import { NotificationService } from "../services/NotificationService";
 import { ReportService } from "../services/ReportService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
+import { AnalyticsScreens } from "./AnalyticsScreens";
 import { AuthScreens } from "./AuthScreens";
+import { CheckHistoryScreens } from "./CheckHistoryScreens";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
@@ -39,7 +43,9 @@ export class ConsoleApp {
     private readonly paymentIdCheckService: PaymentIdCheckService,
     private readonly reportService: ReportService,
     private readonly notificationService: NotificationService,
-    private readonly explanationService: ExplanationService
+    private readonly explanationService: ExplanationService,
+    private readonly checkHistoryService: CheckHistoryService,
+    private readonly analyticsService: AnalyticsService
   ) {}
 
   public async start(): Promise<void> {
@@ -51,32 +57,42 @@ export class ConsoleApp {
     const emailCheckScreens = new EmailCheckScreens(
       this.prompt,
       this.emailCheckService,
-      this.explanationService
+      this.explanationService,
+      this.checkHistoryService
     );
     const messageCheckScreens = new MessageCheckScreens(
       this.prompt,
       this.messageCheckService,
-      this.explanationService
+      this.explanationService,
+      this.checkHistoryService
     );
     const phoneCheckScreens = new PhoneCheckScreens(
       this.prompt,
       this.phoneCheckService,
-      this.explanationService
+      this.explanationService,
+      this.checkHistoryService
     );
     const urlCheckScreens = new UrlCheckScreens(
       this.prompt,
       this.urlCheckService,
-      this.explanationService
+      this.explanationService,
+      this.checkHistoryService
     );
     const paymentIdCheckScreens = new PaymentIdCheckScreens(
       this.prompt,
       this.paymentIdCheckService,
-      this.explanationService
+      this.explanationService,
+      this.checkHistoryService
+    );
+    const analyticsScreens = new AnalyticsScreens(
+      this.prompt,
+      this.analyticsService
     );
     const reportScreens = new ReportScreens(
       this.prompt,
       this.reportService,
-      this.explanationService
+      this.explanationService,
+      analyticsScreens
     );
     const roleMenu = new RoleMenu(
       this.prompt,
@@ -97,7 +113,9 @@ export class ConsoleApp {
       phoneCheckScreens,
       urlCheckScreens,
       paymentIdCheckScreens,
-      reportScreens
+      reportScreens,
+      analyticsScreens,
+      new CheckHistoryScreens(this.checkHistoryService)
     );
 
     let keepRunning = true;

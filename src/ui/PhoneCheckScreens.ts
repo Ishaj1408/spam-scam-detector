@@ -1,5 +1,6 @@
 import { CheckOutcome } from "../models/CheckOutcome";
 import { PhoneCheckRequest } from "../models/PhoneCheckRequest";
+import { CheckHistoryService } from "../services/CheckHistoryService";
 import { ExplanationService } from "../services/ExplanationService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
 import { isValidPhoneFormat } from "../utils/PhoneValidators";
@@ -11,6 +12,7 @@ export class PhoneCheckScreens {
     private readonly prompt: ConsolePrompt,
     private readonly phoneCheckService: PhoneCheckService,
     private readonly explanationService: ExplanationService,
+    private readonly checkHistory: CheckHistoryService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -23,10 +25,9 @@ export class PhoneCheckScreens {
 
     const request = new PhoneCheckRequest(phoneNumber);
     const result = this.phoneCheckService.check(request);
-    const analysis = await this.explanationService.explainCheck(
-      this.phoneCheckService.toCheckInput(request),
-      result
-    );
+    const input = this.phoneCheckService.toCheckInput(request);
+    const analysis = await this.explanationService.explainCheck(input, result);
+    this.checkHistory.record(input, result, analysis);
     this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 

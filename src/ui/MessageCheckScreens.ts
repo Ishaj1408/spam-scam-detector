@@ -1,5 +1,6 @@
 import { CheckOutcome } from "../models/CheckOutcome";
 import { MessageCheckRequest } from "../models/MessageCheckRequest";
+import { CheckHistoryService } from "../services/CheckHistoryService";
 import { ExplanationService } from "../services/ExplanationService";
 import { MessageCheckService } from "../services/MessageCheckService";
 import { ConsolePrompt } from "./ConsolePrompt";
@@ -10,6 +11,7 @@ export class MessageCheckScreens {
     private readonly prompt: ConsolePrompt,
     private readonly messageCheckService: MessageCheckService,
     private readonly explanationService: ExplanationService,
+    private readonly checkHistory: CheckHistoryService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -22,10 +24,9 @@ export class MessageCheckScreens {
 
     const request = new MessageCheckRequest(body);
     const result = this.messageCheckService.check(request);
-    const analysis = await this.explanationService.explainCheck(
-      this.messageCheckService.toCheckInput(request),
-      result
-    );
+    const input = this.messageCheckService.toCheckInput(request);
+    const analysis = await this.explanationService.explainCheck(input, result);
+    this.checkHistory.record(input, result, analysis);
     this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 

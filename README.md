@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is the AI assistant: verdict explanations, scam categories, recommended actions, borderline second opinions, and analyst review support.
+This repository is built one feature at a time. The current branch is Analytics: saved check history, SQL trend reports, blacklist candidates, and CSV export.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, unread notifications are shown, then users and analysts can check content and open Reports. Each check prints a score, verdict, triggered rules, and an AI explanation. If the AI provider is unavailable, the app keeps the rule-based result. Analysts and admins can confirm or reject pending reports after seeing AI review advice.
+After login, unread notifications are shown, then users can check content, view their own check history, and open Reports. Each check is saved without the message body. Analysts can open Analytics from Reports. Admins use Analytics for verdict counts, scam categories, trends, top rules, reported sources, blacklist candidates, and CSV export.
 
 ## Test
 
@@ -74,4 +74,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-The AI assistant is complete. The next feature is Analytics.
+Analytics is complete. The next feature is Audit logs.

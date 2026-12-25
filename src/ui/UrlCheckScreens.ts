@@ -1,5 +1,6 @@
 import { CheckOutcome } from "../models/CheckOutcome";
 import { UrlCheckRequest } from "../models/UrlCheckRequest";
+import { CheckHistoryService } from "../services/CheckHistoryService";
 import { ExplanationService } from "../services/ExplanationService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { isValidUrlFormat } from "../utils/UrlValidators";
@@ -11,6 +12,7 @@ export class UrlCheckScreens {
     private readonly prompt: ConsolePrompt,
     private readonly urlCheckService: UrlCheckService,
     private readonly explanationService: ExplanationService,
+    private readonly checkHistory: CheckHistoryService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -23,10 +25,9 @@ export class UrlCheckScreens {
 
     const request = new UrlCheckRequest(url);
     const result = this.urlCheckService.check(request);
-    const analysis = await this.explanationService.explainCheck(
-      this.urlCheckService.toCheckInput(request),
-      result
-    );
+    const input = this.urlCheckService.toCheckInput(request);
+    const analysis = await this.explanationService.explainCheck(input, result);
+    this.checkHistory.record(input, result, analysis);
     this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 
