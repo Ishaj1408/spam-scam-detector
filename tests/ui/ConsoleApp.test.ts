@@ -53,6 +53,7 @@ function createConsoleApp(
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now
     )

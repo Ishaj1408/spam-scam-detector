@@ -49,6 +49,7 @@ async function startApplication(): Promise<void> {
     reportCounts,
     sourceLists,
     sessions,
+    database,
     ruleConfig.reportDuplicateWindowHours
   );
   const emailCheckService = new EmailCheckService(detectionService);

@@ -75,7 +75,7 @@ export class SourceListService {
     }
     if (existing.found) {
       throw new AppError(
-        `${normalizedValue} is already on the ${existing.getValue().listKind.toLowerCase()}.`
+        `Cannot confirm this report because ${normalizedValue} is on the whitelist. An admin must remove it from the whitelist first.`
       );
     }
 

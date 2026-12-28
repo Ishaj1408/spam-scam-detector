@@ -1,10 +1,15 @@
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
+import { ListKind } from "../../src/models/ListKind";
+import { LookupResult } from "../../src/models/LookupResult";
 import { ReportRequest } from "../../src/models/ReportRequest";
 import { ReportStatus } from "../../src/models/ReportStatus";
+import { ScamReport } from "../../src/models/ScamReport";
 import { SourceMatchStatus } from "../../src/models/SourceMatchStatus";
 import { SourceType } from "../../src/models/SourceType";
 import { UserRole } from "../../src/models/UserRole";
 import { PhoneCheckRequest } from "../../src/models/PhoneCheckRequest";
+import { ReportCountRepository } from "../../src/repositories/ReportCountRepository";
+import { ScamReportRepository } from "../../src/repositories/ScamReportRepository";
 import { DetectionService } from "../../src/services/DetectionService";
 import { PhoneCheckService } from "../../src/services/PhoneCheckService";
 import { ReportService } from "../../src/services/ReportService";
@@ -21,6 +26,7 @@ describe("ReportService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now
     );
@@ -145,4 +151,140 @@ describe("ReportService", () => {
       "Reported by 4 users"
     );
   });
+
+  it("keeps a report pending when the source is already whitelisted", () => {
+    loginReporter();
+    const report = reportService.submit(
+      new ReportRequest(SourceType.Phone, "+91 90000 00000", "Asked for OTP")
+    );
+    context.authService.logout();
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    context.sourceLists.addEntry(
+      ListKind.Whitelist,
+      SourceType.Phone,
+      "+91 90000 00000",
+      "Trusted contact"
+    );
+
+    expect(() => reportService.confirm(report.id)).toThrow(
+      "Cannot confirm this report because +919000000000 is on the whitelist. An admin must remove it from the whitelist first."
+    );
+    expect(reportService.listPendingReports().map((item) => item.id)).toContain(
+      report.id
+    );
+    expect(
+      context.sourceLists.checkSource(SourceType.Phone, "+91 90000 00000")
+    ).toBe(SourceMatchStatus.Whitelisted);
+  });
+
+  it("rolls back a submitted report when the report count cannot be saved", () => {
+    loginReporter();
+    const failingCounts = new FailingReportCountRepository(context.reportCounts);
+    const failingReportService = new ReportService(
+      context.scamReports,
+      failingCounts,
+      context.sourceLists,
+      context.sessions,
+      context.database,
+      loadRuleConfig().reportDuplicateWindowHours,
+      () => context.now
+    );
+
+    expect(() =>
+      failingReportService.submit(
+        new ReportRequest(SourceType.Phone, "+91 90000 00000", "Asked for OTP")
+      )
+    ).toThrow("Could not save report count.");
+    expect(failingReportService.listOwnReports()).toHaveLength(0);
+    expect(
+      context.reportCounts.countReports(SourceType.Phone, "+91 90000 00000")
+    ).toBe(0);
+  });
+
+  it("rolls back a blacklist write when confirming cannot update the report", () => {
+    loginReporter();
+    const report = reportService.submit(
+      new ReportRequest(SourceType.Phone, "+91 90000 00000", "Asked for OTP")
+    );
+    context.authService.logout();
+    context.authService.login("admin@spamscam.local", "Admin1234");
+
+    const failingReports = new FailingUpdateReportRepository(context.scamReports);
+    const failingReportService = new ReportService(
+      failingReports,
+      context.reportCounts,
+      context.sourceLists,
+      context.sessions,
+      context.database,
+      loadRuleConfig().reportDuplicateWindowHours,
+      () => context.now
+    );
+
+    expect(() => failingReportService.confirm(report.id)).toThrow(
+      "Could not update report status."
+    );
+    expect(
+      context.sourceLists.checkSource(SourceType.Phone, "+91 90000 00000")
+    ).toBe(SourceMatchStatus.Unknown);
+    expect(reportService.listPendingReports().map((item) => item.id)).toContain(
+      report.id
+    );
+  });
 });
+
+class FailingReportCountRepository implements ReportCountRepository {
+  public constructor(private readonly inner: ReportCountRepository) {}
+
+  public countReports(sourceType: SourceType, value: string): number {
+    return this.inner.countReports(sourceType, value);
+  }
+
+  public countRecentReports(
+    sourceType: SourceType,
+    value: string,
+    sinceIso: string
+  ): number {
+    return this.inner.countRecentReports(sourceType, value, sinceIso);
+  }
+
+  public saveReport(): void {
+    throw new Error("Could not save report count.");
+  }
+}
+
+class FailingUpdateReportRepository implements ScamReportRepository {
+  public constructor(private readonly inner: ScamReportRepository) {}
+
+  public findById(reportId: string): LookupResult<ScamReport> {
+    return this.inner.findById(reportId);
+  }
+
+  public findRecentDuplicate(
+    sourceType: SourceType,
+    value: string,
+    reportedBy: string,
+    sinceIso: string
+  ): LookupResult<ScamReport> {
+    return this.inner.findRecentDuplicate(sourceType, value, reportedBy, sinceIso);
+  }
+
+  public listByReporter(reportedBy: string): ScamReport[] {
+    return this.inner.listByReporter(reportedBy);
+  }
+
+  public listByStatus(status: ReportStatus): ScamReport[] {
+    return this.inner.listByStatus(status);
+  }
+
+  public save(report: ScamReport): void {
+    this.inner.save(report);
+  }
+
+  public update(): void {
+    throw new Error("Could not update report status.");
+  }
+
+  public nextReportId(): string {
+    return this.inner.nextReportId();
+  }
+}
