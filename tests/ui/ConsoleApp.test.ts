@@ -9,12 +9,14 @@ describe("ConsoleApp", () => {
     const consoleApp = new ConsoleApp(config, database);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    consoleApp.start();
+    try {
+      consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("SPAM & SCAM DETECTION SYSTEM");
-    expect(logSpy).toHaveBeenCalledWith("Project setup is complete.");
-    expect(database.isOpen()).toBe(false);
-
-    logSpy.mockRestore();
+      expect(logSpy).toHaveBeenCalledWith("SPAM & SCAM DETECTION SYSTEM");
+      expect(logSpy).toHaveBeenCalledWith("Project setup is complete.");
+      expect(database.isOpen()).toBe(false);
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 });
