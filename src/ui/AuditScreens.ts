@@ -11,6 +11,8 @@ export class AuditScreens {
       return;
     }
 
+    console.log("Showing the 100 most recent audit logs.");
+
     for (const log of logs) {
       console.log(
         `${log.id} | ${log.createdAt} | ${log.actorId} | ${log.action} | ${log.relatedId} | ${log.detail}`

@@ -88,8 +88,8 @@ export class AuthService {
     const unlockedUser = this.withLoginSuccess(user);
     this.users.update(unlockedUser);
     const profile = unlockedUser.toProfile();
-    this.sessions.start(profile);
     this.audit?.record(AuditAction.Login, profile.id, "Login succeeded", profile.id);
+    this.sessions.start(profile);
     return profile;
   }
 
@@ -178,6 +178,12 @@ export class AuthService {
 
   private assertAccountIsUnlocked(user: UserAccount): void {
     if (user.isLocked(this.clock())) {
+      this.audit?.record(
+        AuditAction.LoginFailed,
+        user.id,
+        "Login failed: account locked",
+        user.id
+      );
       throw new AppError("Account is locked for 5 minutes after 3 failed login attempts.");
     }
   }

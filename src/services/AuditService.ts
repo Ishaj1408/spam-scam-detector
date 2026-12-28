@@ -5,6 +5,8 @@ import { UserRole } from "../models/UserRole";
 import { AuditLogRepository } from "../repositories/AuditLogRepository";
 import { SessionService } from "./SessionService";
 
+const RECENT_AUDIT_LIMIT = 100;
+
 export class AuditService {
   public constructor(
     private readonly logs: AuditLogRepository,
@@ -43,6 +45,6 @@ export class AuditService {
       throw new AppError("Only an admin can view audit logs.");
     }
 
-    return this.logs.listAll();
+    return this.logs.listAll(RECENT_AUDIT_LIMIT);
   }
 }
