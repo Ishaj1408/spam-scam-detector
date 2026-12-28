@@ -3,6 +3,7 @@ import { FetchHttpClient } from "../../src/ai/FetchHttpClient";
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
 import { ListKind } from "../../src/models/ListKind";
 import { SourceType } from "../../src/models/SourceType";
+import { UserRole } from "../../src/models/UserRole";
 import { AnalyticsService } from "../../src/services/AnalyticsService";
 import { CheckHistoryService } from "../../src/services/CheckHistoryService";
 import { DetectionService } from "../../src/services/DetectionService";
@@ -423,6 +424,36 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith(
       "CHK-1001 | EMAIL | support@paypa1-secure.com | SPAM / SCAM | 88 | PHISHING"
     );
+
+    logSpy.mockRestore();
+    context.close();
+  });
+
+  it("lets an analyst view their own check history", async () => {
+    const context = new AuthTestContext();
+    const analyst = context.authService.register(
+      "Asha",
+      "asha@test.com",
+      "Password1"
+    );
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    context.userManagement.changeRole(analyst.id, UserRole.Analyst);
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "asha@test.com",
+      "Password1",
+      "10",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("10. Check History");
+    expect(logSpy).toHaveBeenCalledWith("--- Check History ---");
 
     logSpy.mockRestore();
     context.close();

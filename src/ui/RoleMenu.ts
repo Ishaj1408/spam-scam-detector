@@ -86,6 +86,9 @@ export class RoleMenu {
 
     console.log("8. View Profile");
     console.log("9. Logout");
+    if (role === UserRole.Analyst) {
+      console.log("10. Check History");
+    }
   }
 
   private async handleChoice(choice: string, user: UserProfile): Promise<boolean> {
@@ -136,7 +139,10 @@ export class RoleMenu {
         return true;
       }
 
-      if (user.role === UserRole.User && choice === "7") {
+      if (
+        (user.role === UserRole.User && choice === "7") ||
+        (user.role === UserRole.Analyst && choice === "10")
+      ) {
         this.checkHistoryScreens.showOwnHistory();
         return true;
       }

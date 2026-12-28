@@ -128,6 +128,23 @@ describe("AnalyticsService", () => {
 
     expect(() => analytics.verdictCounts(analytics.emptyFilters())).toThrow(AppError);
   });
+
+  it("caps history and filtered checks at 100 rows", () => {
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.login("meenakshi@test.com", "Password1");
+    for (let index = 0; index < 101; index += 1) {
+      history.record(
+        new CheckInput(InputType.Email, "support@paypa1-secure.com", "Hi", "Body"),
+        spamResult(),
+        phishingAnalysis()
+      );
+    }
+
+    expect(history.listOwnChecks()).toHaveLength(100);
+
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    expect(analytics.filterChecks(analytics.emptyFilters())).toHaveLength(100);
+  });
 });
 
 function spamResult(): DetectionResult {
