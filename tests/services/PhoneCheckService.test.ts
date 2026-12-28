@@ -114,4 +114,126 @@ describe("PhoneCheckService", () => {
       "Risky phone pattern"
     );
   });
+
+  it("flags repeated national digits that include a country code", () => {
+    const result = phoneCheckService.check(
+      new PhoneCheckRequest("+91 99999 99999")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Risky phone pattern"
+    );
+  });
+
+  it("matches a blacklisted number written with or without plus and spacing", () => {
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    context.sourceLists.addEntry(
+      ListKind.Blacklist,
+      SourceType.Phone,
+      "+91 90000 00000",
+      "Reported scam number"
+    );
+
+    const spacedResult = phoneCheckService.check(
+      new PhoneCheckRequest("+91 90000 00000")
+    );
+    const compactResult = phoneCheckService.check(
+      new PhoneCheckRequest("919000000000")
+    );
+
+    expect(spacedResult.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Blacklisted number"
+    );
+    expect(compactResult.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Blacklisted number"
+    );
+  });
+
+  it("counts reports for both phone forms", () => {
+    for (let index = 1; index <= 4; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.Phone,
+        "+91 90000 00000",
+        `USR-${index}`,
+        "2026-12-22T00:00:00.000Z"
+      );
+    }
+
+    const result = phoneCheckService.check(
+      new PhoneCheckRequest("91-90000-00000")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toEqual(
+      expect.arrayContaining(["Reported by 4 users"])
+    );
+  });
+
+  it("treats 91 without a plus as country code 91", () => {
+    const result = phoneCheckService.check(
+      new PhoneCheckRequest("91 98765 43210")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).not.toContain(
+      "Unusual country code"
+    );
+    expect(result.verdict).toBe(Verdict.Safe);
+  });
+
+  it("flags a report burst only for recent reports from many users", () => {
+    const now = new Date();
+    const recentIso = now.toISOString();
+    const oldIso = new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString();
+
+    for (let index = 1; index <= 6; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.Phone,
+        "+91 91111 11111",
+        `USR-OLD-${index}`,
+        oldIso
+      );
+    }
+
+    const oldResult = phoneCheckService.check(
+      new PhoneCheckRequest("+91 91111 11111")
+    );
+    expect(oldResult.triggeredRules.map((rule) => rule.ruleName)).not.toContain(
+      "Repeated reports in a short time"
+    );
+
+    for (let index = 1; index <= 6; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.Phone,
+        "+91 92222 22222",
+        `USR-NEW-${index}`,
+        recentIso
+      );
+    }
+
+    const recentResult = phoneCheckService.check(
+      new PhoneCheckRequest("+91 92222 22222")
+    );
+    expect(recentResult.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Repeated reports in a short time"
+    );
+  });
+
+  it("does not treat repeated reports from the same user as a burst", () => {
+    const recentIso = new Date().toISOString();
+    for (let index = 1; index <= 6; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.Phone,
+        "+91 93333 33333",
+        "USR-SAME",
+        recentIso
+      );
+    }
+
+    const result = phoneCheckService.check(
+      new PhoneCheckRequest("+91 93333 33333")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).not.toContain(
+      "Repeated reports in a short time"
+    );
+  });
 });
