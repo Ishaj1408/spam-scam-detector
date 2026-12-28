@@ -1,5 +1,4 @@
-import { GeminiAdapter } from "../../src/ai/GeminiAdapter";
-import { FetchHttpClient } from "../../src/ai/FetchHttpClient";
+import { SwitchingAiService } from "../../src/ai/SwitchingAiService";
 import { AppConfig } from "../../src/config/AppConfig";
 import { RuntimeSettings } from "../../src/config/RuntimeSettings";
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
@@ -27,7 +26,12 @@ class ScriptedPrompt implements ConsolePrompt {
   public constructor(private readonly answers: string[]) {}
 
   public async ask(): Promise<string> {
-    return this.answers.shift() ?? "3";
+    const nextAnswer = this.answers.shift();
+    if (nextAnswer === undefined) {
+      throw new Error("Console script ran out of answers.");
+    }
+
+    return nextAnswer;
   }
 
   public close(): void {}
@@ -67,7 +71,7 @@ export function createConsoleApp(
     notificationService
   );
   const explanationService = new ExplanationService(
-    new GeminiAdapter(new FetchHttpClient(), "", "gemini-2.0-flash", 8000),
+    new SwitchingAiService(() => runtimeSettings.currentAiService()),
     context.sessions,
     ruleConfig.thresholds,
     ruleConfig.maxAiScoreAdjustment,

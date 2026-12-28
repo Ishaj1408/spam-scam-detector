@@ -20,12 +20,7 @@ On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
 API keys stay in `.env` and are never hard-coded. If Gemini or Groq is unavailable, the app falls back to the rule-based result and keeps running.
 
-On first start, the app creates a default admin from `.env`:
-
-- Email: `admin@spamscam.local`
-- Password: `Admin1234`
-
-Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` before sharing the database.
+On first start, the app creates a default admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. Change those values before sharing the database. Do not publish the admin password.
 
 Rule weights, thresholds, and keywords start in `config/detection-rules.json`. Admins can change them later from Admin Config. Saved values persist in SQLite.
 
@@ -87,6 +82,8 @@ Admin menu:
 ## Scoring
 
 Each triggered rule adds weighted points. The score is capped at 100.
+
+The table below shows the default thresholds from `config/detection-rules.json`. Admins can change them later from Admin Config.
 
 | Score | Verdict |
 | --- | --- |

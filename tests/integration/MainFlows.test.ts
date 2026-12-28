@@ -52,6 +52,9 @@ describe("Main console flows", () => {
       "5",
       "RPT-1001",
       "C",
+      "4",
+      "3",
+      "+91 90000 00000",
       "10",
       "3",
     ]);
@@ -64,6 +67,9 @@ describe("Main console flows", () => {
     );
     expect(logSpy).toHaveBeenCalledWith(
       "Report RPT-1001 confirmed and added to the blacklist."
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      "[+70] Blacklisted number (+91 90000 00000)"
     );
 
     logSpy.mockRestore();
