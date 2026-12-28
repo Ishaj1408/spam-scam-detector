@@ -49,6 +49,13 @@ Main menu:
 
 After login, users and analysts can run checks. The rule engine prints a score, verdict, and triggered rules.
 
+| Score | Verdict |
+| --- | --- |
+| 0 to 29 | SAFE |
+| 30 to 69 | SUSPICIOUS |
+| 70 to 84 | SPAM |
+| 85 to 100 | SCAM |
+
 ## Test
 
 ```bash

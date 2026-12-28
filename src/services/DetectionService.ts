@@ -10,18 +10,26 @@ import { SourceMatchStatus } from "../models/SourceMatchStatus";
 import { SourceType } from "../models/SourceType";
 import { Verdict } from "../models/Verdict";
 import { extractEmailDomain } from "../utils/TextExtractors";
+import { SessionService } from "./SessionService";
 
 export class DetectionService {
   private readonly factory: DetectorFactory;
 
   public constructor(
     private readonly config: RuleConfig,
-    private readonly sourceLookup: SourceLookup
+    private readonly sourceLookup: SourceLookup,
+    private readonly sessions: SessionService
   ) {
     this.factory = new DetectorFactory(config, sourceLookup);
   }
 
   public detect(input: CheckInput): DetectionResult {
+    this.sessions.requireUser();
+
+    if (this.isBlacklisted(input)) {
+      return this.evaluateRules(input);
+    }
+
     if (this.isWhitelisted(input)) {
       return new DetectionResult(
         0,
@@ -38,8 +46,20 @@ export class DetectionService {
       );
     }
 
+    return this.evaluateRules(input);
+  }
+
+  private evaluateRules(input: CheckInput): DetectionResult {
     const rules = this.factory.createRules(input.inputType);
     return new DetectionEngine(rules, this.config.thresholds).evaluate(input);
+  }
+
+  private isBlacklisted(input: CheckInput): boolean {
+    return this.primarySources(input).some(
+      (source) =>
+        this.sourceLookup.checkSource(source.sourceType, source.value) ===
+        SourceMatchStatus.Blacklisted
+    );
   }
 
   private isWhitelisted(input: CheckInput): boolean {

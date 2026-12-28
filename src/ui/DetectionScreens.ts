@@ -2,6 +2,12 @@ import { CheckInput } from "../models/CheckInput";
 import { DetectionResult } from "../models/DetectionResult";
 import { InputType } from "../models/InputType";
 import { DetectionService } from "../services/DetectionService";
+import { isValidEmail } from "../utils/AuthValidators";
+import {
+  isValidPaymentIdFormat,
+  isValidPhoneFormat,
+  isValidUrlFormat,
+} from "../utils/CheckValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
 
 export class DetectionScreens {
@@ -34,7 +40,11 @@ export class DetectionScreens {
 
   private async readInput(inputType: InputType): Promise<CheckInput> {
     if (inputType === InputType.Email) {
-      const sender = await this.prompt.ask("Enter Sender: ");
+      const sender = await this.readValidValue(
+        "Enter Sender: ",
+        isValidEmail,
+        "Sender must be a valid email address."
+      );
       const subject = await this.prompt.ask("Enter Subject: ");
       const body = await this.prompt.ask("Enter Body: ");
       const attachments = await this.prompt.ask(
@@ -55,17 +65,46 @@ export class DetectionScreens {
     }
 
     if (inputType === InputType.Phone) {
-      const phoneNumber = await this.prompt.ask("Enter Number: ");
+      const phoneNumber = await this.readValidValue(
+        "Enter Number: ",
+        isValidPhoneFormat,
+        "Number must contain 10 to 15 digits and may include +, spaces, or hyphens."
+      );
       return new CheckInput(InputType.Phone, "", "", "", [], phoneNumber);
     }
 
     if (inputType === InputType.Url) {
-      const url = await this.prompt.ask("Enter URL: ");
+      const url = await this.readValidValue(
+        "Enter URL: ",
+        isValidUrlFormat,
+        "URL must start with http:// or https:// and include a valid domain."
+      );
       return new CheckInput(InputType.Url, "", "", "", [], "", url);
     }
 
-    const paymentId = await this.prompt.ask("Enter Payment ID: ");
+    const paymentId = await this.readValidValue(
+      "Enter Payment ID: ",
+      isValidPaymentIdFormat,
+      "Payment ID must look like name@bank."
+    );
     return new CheckInput(InputType.PaymentId, "", "", "", [], "", "", paymentId);
+  }
+
+  private async readValidValue(
+    question: string,
+    isValid: (value: string) => boolean,
+    errorMessage: string
+  ): Promise<string> {
+    while (!this.prompt.hasEnded()) {
+      const value = (await this.prompt.ask(question)).trim();
+      if (isValid(value)) {
+        return value;
+      }
+
+      console.log(errorMessage);
+    }
+
+    return "";
   }
 
   private printResult(result: DetectionResult): void {

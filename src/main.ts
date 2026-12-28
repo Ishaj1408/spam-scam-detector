@@ -29,7 +29,11 @@ async function startApplication(): Promise<void> {
     new SqliteSourceListRepository(database),
     sessions
   );
-  const detectionService = new DetectionService(loadRuleConfig(), sourceLists);
+  const detectionService = new DetectionService(
+    loadRuleConfig(),
+    sourceLists,
+    sessions
+  );
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),

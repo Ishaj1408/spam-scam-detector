@@ -28,7 +28,7 @@ describe("ConsoleApp", () => {
       context.sessions,
       context.userManagement,
       context.sourceLists,
-      new DetectionService(loadRuleConfig(), context.sourceLists)
+      new DetectionService(loadRuleConfig(), context.sourceLists, context.sessions)
     );
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
@@ -64,7 +64,7 @@ describe("ConsoleApp", () => {
       context.sessions,
       context.userManagement,
       context.sourceLists,
-      new DetectionService(loadRuleConfig(), context.sourceLists)
+      new DetectionService(loadRuleConfig(), context.sourceLists, context.sessions)
     );
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
@@ -73,7 +73,7 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("4. Run Detection");
     expect(logSpy).toHaveBeenCalledWith("Analyzing...");
     expect(logSpy).toHaveBeenCalledWith(expect.stringMatching(/^Risk Score : \d+ \/ 100$/));
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
+    expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
     expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
     expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
     expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");

@@ -13,7 +13,12 @@ describe("DetectionService", () => {
 
   beforeEach(() => {
     context = new AuthTestContext();
-    detectionService = new DetectionService(loadRuleConfig(), context.sourceLists);
+    detectionService = new DetectionService(
+      loadRuleConfig(),
+      context.sourceLists,
+      context.sessions
+    );
+    context.authService.login("admin@spamscam.local", "Admin1234");
   });
 
   afterEach(() => {
@@ -31,7 +36,7 @@ describe("DetectionService", () => {
     );
 
     expect(result.score).toBeGreaterThanOrEqual(70);
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Scam);
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toEqual(
       expect.arrayContaining([
         "Look-alike domain",
@@ -98,7 +103,7 @@ describe("DetectionService", () => {
 
     expect(result.triggeredRules[0].ruleName).toBe("Blacklisted source");
     expect(result.score).toBeGreaterThanOrEqual(70);
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Spam);
   });
 
   it("flags a suspicious payment ID handle", () => {
@@ -117,5 +122,44 @@ describe("DetectionService", () => {
 
     expect(result.triggeredRules[0].ruleName).toBe("Suspicious payment ID pattern");
     expect(result.verdict).toBe(Verdict.Safe);
+  });
+
+  it("does not let a domain whitelist override a blacklisted address", () => {
+    context.sourceLists.addEntry(
+      ListKind.Blacklist,
+      SourceType.Email,
+      "support@paypal.com",
+      "Compromised sender"
+    );
+    context.sourceLists.addEntry(
+      ListKind.Whitelist,
+      SourceType.Domain,
+      "paypal.com",
+      "Trusted brand"
+    );
+
+    const result = detectionService.detect(
+      new CheckInput(
+        InputType.Email,
+        "support@paypal.com",
+        "Your receipt",
+        "Thanks for your payment."
+      )
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Blacklisted source"
+    );
+    expect(result.verdict).not.toBe(Verdict.Safe);
+  });
+
+  it("requires a login before scoring", () => {
+    context.authService.logout();
+
+    expect(() =>
+      detectionService.detect(
+        new CheckInput(InputType.Message, "", "", "Hello")
+      )
+    ).toThrow("Your session has expired. Please log in again.");
   });
 });
