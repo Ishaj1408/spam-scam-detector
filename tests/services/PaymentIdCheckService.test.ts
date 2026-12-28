@@ -41,6 +41,21 @@ describe("PaymentIdCheckService", () => {
     ).toThrow("Payment ID must look like name@bank");
   });
 
+  it("rejects a local part that starts or ends with a dot", () => {
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest(".name@okaxis"))
+    ).toThrow("Payment ID must look like name@bank");
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest("name.@okaxis"))
+    ).toThrow("Payment ID must look like name@bank");
+  });
+
+  it("rejects a handle that contains a hyphen", () => {
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest("name@upi-pay"))
+    ).toThrow("Payment ID must look like name@bank");
+  });
+
   it("treats a whitelisted payment ID as SAFE", () => {
     context.authService.login("admin@spamscam.local", "Admin1234");
     context.sourceLists.addEntry(
@@ -104,6 +119,44 @@ describe("PaymentIdCheckService", () => {
     expect(result.verdict).toBe(Verdict.Safe);
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
       "Suspicious payment ID pattern"
+    );
+  });
+
+  it("flags a report burst only for recent reports from many users", () => {
+    const now = new Date();
+    const recentIso = now.toISOString();
+    const oldIso = new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString();
+
+    for (let index = 1; index <= 6; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.PaymentId,
+        "old.burst@upi",
+        `USR-OLD-${index}`,
+        oldIso
+      );
+    }
+
+    const oldResult = paymentIdCheckService.check(
+      new PaymentIdCheckRequest("old.burst@upi")
+    );
+    expect(oldResult.triggeredRules.map((rule) => rule.ruleName)).not.toContain(
+      "Repeated reports in a short time"
+    );
+
+    for (let index = 1; index <= 6; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.PaymentId,
+        "new.burst@upi",
+        `USR-NEW-${index}`,
+        recentIso
+      );
+    }
+
+    const recentResult = paymentIdCheckService.check(
+      new PaymentIdCheckRequest("new.burst@upi")
+    );
+    expect(recentResult.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Repeated reports in a short time"
     );
   });
 });

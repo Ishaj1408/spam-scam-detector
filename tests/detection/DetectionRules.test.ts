@@ -159,6 +159,7 @@ describe("Detection rules", () => {
       expect.arrayContaining([
         "blacklisted-source",
         "reported-source",
+        "report-burst",
         "payment-id-pattern",
       ])
     );
