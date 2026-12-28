@@ -148,6 +148,22 @@ describe("DashboardService", () => {
     expect(sameDayDashboard.highRiskToday).toHaveLength(1);
     expect(sameDayDashboard.pendingReviews[0].overdue).toBe(false);
 
+    context.authService.login("meenakshi@test.com", "Password1");
+    for (let index = 0; index < 6; index += 1) {
+      history.record(
+        new CheckInput(
+          InputType.Email,
+          `support${index}@paypa1-secure.com`,
+          "Hi",
+          "Body"
+        ),
+        spamResult(),
+        phishingAnalysis()
+      );
+    }
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    expect(dashboards.reviewerDashboard().highRiskToday).toHaveLength(5);
+
     context.now = new Date("2026-12-25T00:00:00.000Z");
     context.authService.login("admin@spamscam.local", "Admin1234");
     const dashboard = dashboards.reviewerDashboard();

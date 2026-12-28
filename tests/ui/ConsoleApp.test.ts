@@ -425,10 +425,16 @@ describe("ConsoleApp", () => {
 
     await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("--- Unread Notifications ---");
+    expect(logSpy).toHaveBeenCalledWith("Unread alerts");
     expect(logSpy).toHaveBeenCalledWith(
       "HIGH_RISK | CHECK | High-risk detection needs attention."
     );
+    expect(
+      logSpy.mock.calls.filter(
+        (call) =>
+          call[0] === "HIGH_RISK | CHECK | High-risk detection needs attention."
+      )
+    ).toHaveLength(1);
 
     logSpy.mockRestore();
     context.close();
@@ -510,6 +516,7 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("Recent checks and verdicts");
     expect(logSpy).toHaveBeenCalledWith("Reports submitted");
     expect(logSpy).toHaveBeenCalledWith("Unread alerts");
+    expect(logSpy).not.toHaveBeenCalledWith("--- Unread Notifications ---");
     expect(logSpy).toHaveBeenCalledWith("Quick actions");
     expect(logSpy).toHaveBeenCalledWith("1. Check Email");
     expect(logSpy).toHaveBeenCalledWith("5. Check Payment ID");
