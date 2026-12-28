@@ -112,6 +112,29 @@ describe("ExplanationService", () => {
     expect(advice.shouldBlacklist).toBe(true);
     expect(advice.reason).toContain("report details");
   });
+
+  it("returns a neutral report advisory when the AI provider fails", async () => {
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    const reports = new ReportService(
+      context.scamReports,
+      context.reportCounts,
+      context.sourceLists,
+      context.sessions,
+      24,
+      () => context.now
+    );
+    const report = reports.submit(
+      new ReportRequest(SourceType.Phone, "9000000000", "Asked for OTP")
+    );
+    aiService.fail = true;
+
+    const advice = await explanationService.reviewReport(report);
+
+    expect(advice.reviewRecommendation).toBe("REVIEW");
+    expect(advice.shouldBlacklist).toBe(false);
+    expect(advice.explanation).toContain("AI service was unavailable");
+    expect(advice.reason).toContain("AI service was unavailable");
+  });
 });
 
 function suspiciousResult(score: number): DetectionResult {

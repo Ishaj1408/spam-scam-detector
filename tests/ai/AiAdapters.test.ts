@@ -51,6 +51,9 @@ describe("AI adapters", () => {
     const analysis = await adapter.analyzeCheck(sampleInput, sampleResult);
 
     expect(httpClient.lastUrl).toContain("gemini-2.0-flash");
+    expect(httpClient.lastUrl).not.toContain("test-key");
+    expect(httpClient.lastUrl).not.toContain("key=");
+    expect(httpClient.lastHeaders["x-goog-api-key"]).toBe("test-key");
     expect(analysis.category).toBe(ScamCategory.FakeKyc);
     expect(analysis.explanation).toContain("bank");
     expect(analysis.aiScoreAdjustment).toBe(10);
@@ -101,5 +104,19 @@ describe("AI adapters", () => {
 
     expect(parsed.category).toBe(ScamCategory.FakeKyc);
     expect(parsed.scoreAdjustment).toBe(10);
+  });
+
+  it("rejects an unknown review recommendation", () => {
+    expect(() =>
+      new AiResponseParser().parseReviewAdvice(
+        JSON.stringify({
+          category: "PHISHING",
+          explanation: "Looks risky.",
+          reviewRecommendation: "MAYBE",
+          shouldBlacklist: true,
+          reason: "unclear",
+        })
+      )
+    ).toThrow(AppError);
   });
 });

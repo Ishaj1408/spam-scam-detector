@@ -20,6 +20,8 @@ On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
 API keys stay in `.env` and are never hard-coded.
 
+When Gemini or Groq is configured, check text and report details are sent to that provider for an explanation. OTP-like codes in the message body are redacted before they are sent. If the provider is unavailable, the app keeps the rule-based result.
+
 On first start, the app creates a default admin from `.env`:
 
 - Email: `admin@spamscam.local`

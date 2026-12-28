@@ -27,10 +27,10 @@ export class RuleBasedExplanation {
   public forReport(report: ScamReport): AiReviewAdvice {
     return new AiReviewAdvice(
       ScamCategory.Others,
-      `Review the reported ${report.sourceType} value and the reporter description before deciding.`,
-      "CONFIRM",
-      true,
-      FALLBACK_MESSAGE
+      `AI service was unavailable. Review the reported ${report.sourceType} value and the reporter description before deciding.`,
+      "REVIEW",
+      false,
+      "AI service was unavailable. The analyst should decide without an AI confirm or blacklist recommendation."
     );
   }
 
