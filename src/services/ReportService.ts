@@ -54,7 +54,9 @@ export class ReportService {
       normalizedValue
     );
     if (reportCount > this.reportCountThreshold) {
-      this.notifications?.notifyReportThreshold(report, reportCount);
+      this.notifySafely(() =>
+        this.notifications?.notifyReportThreshold(report, reportCount)
+      );
     }
     return report;
   }
@@ -77,8 +79,8 @@ export class ReportService {
       `Confirmed report ${report.id}`
     );
     const confirmed = this.review(report, ReportStatus.Confirmed, reviewer.id);
-    this.notifications?.notifyReportStatus(confirmed);
-    this.notifications?.notifyBlacklistUpdate(confirmed);
+    this.notifySafely(() => this.notifications?.notifyReportStatus(confirmed));
+    this.notifySafely(() => this.notifications?.notifyBlacklistUpdate(confirmed));
     return confirmed;
   }
 
@@ -86,7 +88,7 @@ export class ReportService {
     const reviewer = this.assertCanReview();
     const report = this.requirePendingReport(reportId);
     const rejected = this.review(report, ReportStatus.Rejected, reviewer.id);
-    this.notifications?.notifyReportStatus(rejected);
+    this.notifySafely(() => this.notifications?.notifyReportStatus(rejected));
     return rejected;
   }
 
@@ -162,5 +164,13 @@ export class ReportService {
     }
 
     return user;
+  }
+
+  private notifySafely(notify: () => void): void {
+    try {
+      notify();
+    } catch {
+      // Notification delivery is best-effort after the report write.
+    }
   }
 }

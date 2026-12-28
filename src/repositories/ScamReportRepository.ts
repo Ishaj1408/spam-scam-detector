@@ -13,6 +13,7 @@ export interface ScamReportRepository {
   ): LookupResult<ScamReport>;
   listByReporter(reportedBy: string): ScamReport[];
   listByStatus(status: ReportStatus): ScamReport[];
+  listOverduePending(cutoffIso: string, limit: number): ScamReport[];
   save(report: ScamReport): void;
   update(report: ScamReport): void;
   nextReportId(): string;

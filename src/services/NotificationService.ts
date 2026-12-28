@@ -12,6 +12,9 @@ import { ScamReportRepository } from "../repositories/ScamReportRepository";
 import { UserRepository } from "../repositories/UserRepository";
 import { SessionService } from "./SessionService";
 
+const PENDING_REMINDER_LIMIT = 100;
+const REVIEWER_LIMIT = 100;
+
 export class NotificationService {
   public constructor(
     private readonly publisher: AlertPublisher,
@@ -57,7 +60,7 @@ export class NotificationService {
     this.notifyReviewers(
       AlertType.ReportThreshold,
       report.id,
-      `${report.sourceType} ${report.value} was reported by ${reportCount} users.`
+      `Report ${report.id} (${report.sourceType}) was reported by ${reportCount} users.`
     );
   }
 
@@ -65,7 +68,7 @@ export class NotificationService {
     this.notifyReviewers(
       AlertType.BlacklistUpdate,
       report.id,
-      `${report.value} was added to the blacklist from report ${report.id}.`
+      `Report ${report.id} (${report.sourceType}) was added to the blacklist.`
     );
   }
 
@@ -73,15 +76,16 @@ export class NotificationService {
     const cutoff = new Date(
       this.clock().getTime() - this.pendingReviewDays * 24 * 60 * 60 * 1000
     );
-    const overdueReports = this.reports
-      .listByStatus(ReportStatus.Pending)
-      .filter((report) => new Date(report.createdAt) < cutoff);
+    const overdueReports = this.reports.listOverduePending(
+      cutoff.toISOString(),
+      PENDING_REMINDER_LIMIT
+    );
 
-    for (const reviewer of this.reviewers()) {
+    for (const reviewerId of this.reviewerIds()) {
       for (const report of overdueReports) {
         if (
           this.notifications.hasAlert(
-            reviewer.id,
+            reviewerId,
             AlertType.PendingReview,
             report.id
           )
@@ -91,7 +95,7 @@ export class NotificationService {
 
         this.publisher.publish(
           new AlertEvent(
-            reviewer.id,
+            reviewerId,
             AlertType.PendingReview,
             report.id,
             ReportStatus.Pending,
@@ -128,19 +132,18 @@ export class NotificationService {
     message: string
   ): void {
     const createdAt = this.clock().toISOString();
-    for (const reviewer of this.reviewers()) {
+    for (const reviewerId of this.reviewerIds()) {
       this.publisher.publish(
-        new AlertEvent(reviewer.id, alertType, relatedId, "", 0, message, createdAt)
+        new AlertEvent(reviewerId, alertType, relatedId, "", 0, message, createdAt)
       );
     }
   }
 
-  private reviewers() {
-    return this.users
-      .listAll()
-      .filter(
-        (user) => user.role === UserRole.Admin || user.role === UserRole.Analyst
-      );
+  private reviewerIds(): string[] {
+    return this.users.listIdsByRoles(
+      [UserRole.Admin, UserRole.Analyst],
+      REVIEWER_LIMIT
+    );
   }
 
   private format(notification: InboxNotification): string {

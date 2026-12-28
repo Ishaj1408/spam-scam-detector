@@ -27,7 +27,11 @@ export class DetectionService {
 
   public detect(input: CheckInput): DetectionResult {
     const result = this.evaluate(input);
-    this.notifications?.notifyHighRisk(result);
+    try {
+      this.notifications?.notifyHighRisk(result);
+    } catch {
+      // A completed check result is returned even if notification delivery fails.
+    }
     return result;
   }
 
