@@ -47,7 +47,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, users and analysts can choose Check Email or Check Message. Each check prints a score, verdict, and triggered rules.
+After login, users and analysts can choose Check Email or Check Message. Check Message prints extracted numbers and URLs, then a score, verdict, and triggered rules.
 
 ## Test
 

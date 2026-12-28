@@ -8,7 +8,7 @@ export function normalizeSourceValue(sourceType: SourceType, value: string): str
   }
 
   if (sourceType === SourceType.Phone) {
-    return trimmedValue.replace(/[\s-]/g, "");
+    return trimmedValue.replace(/\D/g, "");
   }
 
   return trimmedValue.toLowerCase();

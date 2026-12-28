@@ -27,7 +27,7 @@ describe("SourceListService", () => {
     );
 
     expect(entry.id).toBe("LST-1001");
-    expect(entry.value).toBe("+919000000000");
+    expect(entry.value).toBe("919000000000");
     expect(
       context.sourceLists.checkSource(SourceType.Phone, "+91 90000 00000")
     ).toBe(SourceMatchStatus.Blacklisted);

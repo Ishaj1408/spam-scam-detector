@@ -144,6 +144,9 @@ describe("ConsoleApp", () => {
     expect(logSpy).toHaveBeenCalledWith("2. Check Message");
     expect(logSpy).toHaveBeenCalledWith("--- Check Message ---");
     expect(logSpy).toHaveBeenCalledWith("Message text is required.");
+    expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+    expect(logSpy).toHaveBeenCalledWith("Extracted numbers:");
+    expect(logSpy).toHaveBeenCalledWith("None");
     expect(logSpy).toHaveBeenCalledWith("Risk Score : 70 / 100");
     expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
     expect(logSpy).toHaveBeenCalledWith("[+20] Lottery or prize language");

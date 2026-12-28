@@ -57,6 +57,23 @@ describe("MessageCheckService", () => {
     expect(messageCheckService.extractNumbers(request)).toEqual(["+91 90000 00000"]);
   });
 
+  it("extracts a scheme-less SMS host", () => {
+    const request = new MessageCheckRequest("Open bit.ly/x9Kd to claim it.");
+
+    expect(messageCheckService.extractLinks(request)).toEqual(["bit.ly/x9Kd"]);
+  });
+
+  it("strips trailing punctuation from extracted URLs", () => {
+    const request = new MessageCheckRequest(
+      "Open http://bit.ly/x9Kd, then http://example.com/reset."
+    );
+
+    expect(messageCheckService.extractLinks(request)).toEqual([
+      "http://bit.ly/x9Kd",
+      "http://example.com/reset",
+    ]);
+  });
+
   it("rejects an empty message", () => {
     expect(() => messageCheckService.check(new MessageCheckRequest("   "))).toThrow(
       "Message text is required."
@@ -92,5 +109,33 @@ describe("MessageCheckService", () => {
       "Blacklisted source"
     );
     expect(result.verdict).toBe(Verdict.SpamScam);
+  });
+
+  it("matches a blacklisted phone written with different plus signs and spacing", () => {
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    context.sourceLists.addEntry(
+      ListKind.Blacklist,
+      SourceType.Phone,
+      "+91 90000 00000",
+      "Reported scam number"
+    );
+
+    const result = messageCheckService.check(
+      new MessageCheckRequest("Please call 91-90000-00000 to claim your reward.")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Blacklisted source"
+    );
+  });
+
+  it("flags a scheme-less shortened link inside the message", () => {
+    const result = messageCheckService.check(
+      new MessageCheckRequest("Claim your reward at bit.ly/x9Kd now.")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Shortened URL detected"
+    );
   });
 });
