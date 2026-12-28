@@ -580,4 +580,28 @@ describe("ConsoleApp", () => {
     logSpy.mockRestore();
     context.close();
   });
+
+  it("rejects a blank rule weight in admin config", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "admin@spamscam.local",
+      "Admin1234",
+      "8",
+      "3",
+      "lookalike-domain",
+      "",
+      "10",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await consoleApp.start();
+
+    expect(logSpy).toHaveBeenCalledWith("Rule weight is required.");
+    expect(logSpy).not.toHaveBeenCalledWith("lookalike-domain weight is now 0.");
+
+    logSpy.mockRestore();
+    context.close();
+  });
 });

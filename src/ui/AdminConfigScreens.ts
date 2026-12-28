@@ -70,7 +70,13 @@ export class AdminConfigScreens {
   private async changeWeight(): Promise<void> {
     this.showRules();
     const ruleId = (await this.prompt.ask("Enter rule ID: ")).trim();
-    const weight = Number((await this.prompt.ask("Enter weight (0-100): ")).trim());
+    const weightInput = (await this.prompt.ask("Enter weight (0-100): ")).trim();
+    if (weightInput === "") {
+      console.log("Rule weight is required.");
+      return;
+    }
+
+    const weight = Number(weightInput);
     const updated = this.adminConfig.setRuleWeight(ruleId, weight);
     console.log(`${updated.id} weight is now ${updated.weight}.`);
   }

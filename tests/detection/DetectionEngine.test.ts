@@ -43,6 +43,24 @@ describe("DetectionEngine", () => {
     );
   });
 
+  it("uses scamMinScore when mapping a spam verdict", () => {
+    const input = new CheckInput(InputType.Message, "", "", "hello");
+    const raisedScamThresholds = {
+      safeMaxScore: 29,
+      suspiciousMaxScore: 69,
+      scamMinScore: 80,
+    };
+
+    expect(
+      new DetectionEngine([new FixedScoreRule(75)], raisedScamThresholds).evaluate(input)
+        .verdict
+    ).toBe(Verdict.Suspicious);
+    expect(
+      new DetectionEngine([new FixedScoreRule(80)], raisedScamThresholds).evaluate(input)
+        .verdict
+    ).toBe(Verdict.SpamScam);
+  });
+
   it("caps the score at 100", () => {
     const engine = new DetectionEngine(
       [new FixedScoreRule(80), new FixedScoreRule(40)],

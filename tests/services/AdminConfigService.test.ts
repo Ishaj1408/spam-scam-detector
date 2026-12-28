@@ -68,13 +68,65 @@ describe("AdminConfigService", () => {
   });
 
   it("updates keywords and the active AI provider without storing API keys", () => {
-    context.authService.login("admin@spamscam.local", "Admin1234");
-    adminConfig.setKeywords("otp", ["otp", "passcode"]);
-    const settings = adminConfig.setAiSettings("groq", "llama-3.1-8b-instant", 5000);
+    const keyedRuntime = new RuntimeSettings(
+      loadRuleConfig(),
+      AppConfig.load({
+        DATABASE_PATH: ":memory:",
+        ADMIN_EMAIL: "admin@spamscam.local",
+        ADMIN_PASSWORD: "Admin1234",
+        GEMINI_API_KEY: "gemini-secret-key",
+        GROQ_API_KEY: "groq-secret-key",
+      }),
+      new SqliteAdminSettingsRepository(context.database)
+    );
+    keyedRuntime.load();
+    const keyedAdminConfig = new AdminConfigService(
+      keyedRuntime,
+      context.sessions,
+      context.auditService
+    );
 
-    expect(runtime.ruleConfig.keywords.otp).toEqual(["otp", "passcode"]);
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    keyedAdminConfig.setKeywords("otp", ["otp", "passcode"]);
+    const settings = keyedAdminConfig.setAiSettings(
+      "groq",
+      "llama-3.1-8b-instant",
+      5000
+    );
+    const storedAi = new SqliteAdminSettingsRepository(context.database).get(
+      "ai_settings"
+    );
+
+    expect(keyedRuntime.ruleConfig.keywords.otp).toEqual(["otp", "passcode"]);
     expect(settings.provider).toBe("groq");
-    expect(JSON.stringify(runtime.ai)).not.toContain("API_KEY");
+    expect(storedAi).toContain("groq");
+    expect(storedAi).toContain("llama-3.1-8b-instant");
+    expect(storedAi).toContain("5000");
+    expect(storedAi).not.toContain("gemini-secret-key");
+    expect(storedAi).not.toContain("groq-secret-key");
+  });
+
+  it("keeps default rule and AI settings when stored JSON is invalid", () => {
+    const store = new SqliteAdminSettingsRepository(context.database);
+    store.save("rule_config", "{not-json");
+    store.save("ai_settings", JSON.stringify({ provider: "openai" }));
+
+    const recovered = new RuntimeSettings(
+      loadRuleConfig(),
+      AppConfig.load({
+        DATABASE_PATH: ":memory:",
+        ADMIN_EMAIL: "admin@spamscam.local",
+        ADMIN_PASSWORD: "Admin1234",
+      }),
+      store
+    );
+    recovered.load();
+
+    expect(recovered.ruleConfig.weights.lookalikeDomain).toBe(30);
+    expect(recovered.ruleConfig.thresholds.scamMinScore).toBe(70);
+    expect(recovered.ai.provider).toBe("gemini");
+    expect(store.get("rule_config")).toContain("lookalikeDomain");
+    expect(store.get("ai_settings")).toContain("gemini");
   });
 
   it("blocks a normal user from changing detection settings", () => {

@@ -1,4 +1,10 @@
-import { AiProviderName } from "../config/AppConfig";
+import {
+  assertModelName,
+  assertThresholds,
+  assertTimeout,
+  assertWeight,
+  requireProvider,
+} from "../config/AdminSettingsValidator";
 import { RuntimeSettings } from "../config/RuntimeSettings";
 import { AppError } from "../errors/AppError";
 import { AiRuntimeSettings, RuleSummary } from "../models/AdminSettings";
@@ -47,7 +53,7 @@ export class AdminConfigService {
   public setRuleWeight(ruleId: string, weight: number): RuleSummary {
     this.assertAdmin();
     const rule = this.requireRule(ruleId);
-    this.assertWeight(weight);
+    assertWeight(weight);
     this.runtime.ruleConfig.weights[rule.weightKey] = weight;
     this.runtime.saveRuleConfig();
     this.audit?.record(AuditAction.ConfigChange, rule.id, `Weight set to ${weight}`);
@@ -65,7 +71,7 @@ export class AdminConfigService {
     scamMinScore: number
   ): void {
     this.assertAdmin();
-    this.assertThresholds(safeMaxScore, suspiciousMaxScore, scamMinScore);
+    assertThresholds(safeMaxScore, suspiciousMaxScore, scamMinScore);
     this.runtime.ruleConfig.thresholds.safeMaxScore = safeMaxScore;
     this.runtime.ruleConfig.thresholds.suspiciousMaxScore = suspiciousMaxScore;
     this.runtime.ruleConfig.thresholds.scamMinScore = scamMinScore;
@@ -111,13 +117,9 @@ export class AdminConfigService {
     timeoutMs: number
   ): AiRuntimeSettings {
     this.assertAdmin();
-    const parsedProvider = this.requireProvider(provider);
-    if (model.trim() === "") {
-      throw new AppError("AI model name is required.");
-    }
-    if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) {
-      throw new AppError("AI timeout must be a positive integer.");
-    }
+    const parsedProvider = requireProvider(provider);
+    assertModelName(model);
+    assertTimeout(timeoutMs);
 
     this.runtime.ai.provider = parsedProvider;
     if (parsedProvider === "groq") {
@@ -157,34 +159,6 @@ export class AdminConfigService {
       return normalized as KeywordGroup;
     }
     throw new AppError("Keyword group must be urgency, threat, lottery, otp, or impersonation.");
-  }
-
-  private requireProvider(provider: string): AiProviderName {
-    const normalized = provider.trim().toLowerCase();
-    if (normalized === "gemini" || normalized === "groq") {
-      return normalized;
-    }
-    throw new AppError("AI provider must be gemini or groq.");
-  }
-
-  private assertWeight(weight: number): void {
-    if (!Number.isInteger(weight) || weight < 0 || weight > 100) {
-      throw new AppError("Rule weight must be an integer from 0 to 100.");
-    }
-  }
-
-  private assertThresholds(
-    safeMaxScore: number,
-    suspiciousMaxScore: number,
-    scamMinScore: number
-  ): void {
-    const values = [safeMaxScore, suspiciousMaxScore, scamMinScore];
-    if (values.some((value) => !Number.isInteger(value) || value < 0 || value > 100)) {
-      throw new AppError("Thresholds must be integers from 0 to 100.");
-    }
-    if (!(safeMaxScore < suspiciousMaxScore && suspiciousMaxScore < scamMinScore)) {
-      throw new AppError("Thresholds must increase from safe to suspicious to spam.");
-    }
   }
 
   private assertAdmin(): void {
