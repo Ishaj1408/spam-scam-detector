@@ -31,7 +31,7 @@ async function startApplication(): Promise<void> {
     sessions
   );
   const detectionService = new DetectionService(loadRuleConfig(), sourceLists);
-  const emailCheckService = new EmailCheckService(detectionService);
+  const emailCheckService = new EmailCheckService(detectionService, sessions);
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),

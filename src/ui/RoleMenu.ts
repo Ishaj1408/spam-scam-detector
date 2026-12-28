@@ -8,7 +8,6 @@ import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
-import { EmailCheckScreens } from "./EmailCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
 
 export class RoleMenu {
@@ -18,8 +17,7 @@ export class RoleMenu {
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
     private readonly sourceListScreens: SourceListScreens,
-    private readonly detectionScreens: DetectionScreens,
-    private readonly emailCheckScreens: EmailCheckScreens
+    private readonly detectionScreens: DetectionScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -115,7 +113,7 @@ export class RoleMenu {
       }
 
       if (user.role !== UserRole.Admin && choice === "1") {
-        await this.emailCheckScreens.checkEmail();
+        await this.detectionScreens.runCheck(InputType.Email);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "2") {

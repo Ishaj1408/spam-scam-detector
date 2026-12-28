@@ -45,8 +45,7 @@ export class ConsoleApp {
         this.prompt,
         this.detectionService,
         emailCheckScreens
-      ),
-      emailCheckScreens
+      )
     );
 
     let keepRunning = true;

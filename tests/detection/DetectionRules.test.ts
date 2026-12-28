@@ -5,6 +5,7 @@ import { InvalidPhoneRule } from "../../src/detection/rules/InvalidPhoneRule";
 import { LookalikeDomainRule } from "../../src/detection/rules/LookalikeDomainRule";
 import { ShortenedUrlRule } from "../../src/detection/rules/ShortenedUrlRule";
 import { SuspiciousKeywordRule } from "../../src/detection/rules/SuspiciousKeywordRule";
+import { InsecureHttpRule } from "../../src/detection/rules/UrlRiskRules";
 import { CheckInput } from "../../src/models/CheckInput";
 import { InputType } from "../../src/models/InputType";
 import { SourceMatchStatus } from "../../src/models/SourceMatchStatus";
@@ -53,6 +54,20 @@ describe("Detection rules", () => {
 
     expect(result.found).toBe(true);
     expect(result.getValue().ruleName).toBe("Shortened URL detected");
+  });
+
+  it("runs URL risk rules on links extracted from email", () => {
+    const result = new InsecureHttpRule(config).evaluate(
+      new CheckInput(
+        InputType.Email,
+        "alerts@example.com",
+        "Update",
+        "Open http://bit.ly/x9Kd now."
+      )
+    );
+
+    expect(result.found).toBe(true);
+    expect(result.getValue().ruleName).toBe("Insecure HTTP URL");
   });
 
   it("flags urgency language", () => {
@@ -109,7 +124,15 @@ describe("Detection rules", () => {
     const phoneRuleIds = factory.createRules(InputType.Phone).map((rule) => rule.id);
 
     expect(emailRuleIds).toEqual(
-      expect.arrayContaining(["lookalike-domain", "attachment-risk", "urgency-language"])
+      expect.arrayContaining([
+        "lookalike-domain",
+        "attachment-risk",
+        "urgency-language",
+        "ip-based-url",
+        "suspicious-tld",
+        "insecure-http",
+        "excessive-subdomains",
+      ])
     );
     expect(emailRuleIds).not.toContain("otp-request");
     expect(messageRuleIds).toEqual(

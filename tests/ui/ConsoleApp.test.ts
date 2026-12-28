@@ -36,7 +36,7 @@ function createConsoleApp(
     context.userManagement,
     context.sourceLists,
     detectionService,
-    new EmailCheckService(detectionService)
+    new EmailCheckService(detectionService, context.sessions)
   );
 }
 
@@ -77,13 +77,17 @@ describe("ConsoleApp", () => {
     await consoleApp.start();
 
     expect(logSpy).toHaveBeenCalledWith("--- Check Email ---");
+    expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+    expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
     expect(logSpy).toHaveBeenCalledWith("Analyzing...");
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 88 / 100");
+    expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
     expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
     expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
     expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
+    expect(logSpy).toHaveBeenCalledWith("[+10] Insecure HTTP URL (http://bit.ly/x9Kd)");
     expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
     expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
+    expect(logSpy).toHaveBeenCalledWith("5 rule(s) triggered. Score 98.");
 
     logSpy.mockRestore();
     context.close();
@@ -113,7 +117,9 @@ describe("ConsoleApp", () => {
 
     expect(logSpy).toHaveBeenCalledWith("1. Check Email");
     expect(logSpy).toHaveBeenCalledWith("Sender must be a valid email address.");
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 88 / 100");
+    expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+    expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
+    expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
     expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
 
     logSpy.mockRestore();
