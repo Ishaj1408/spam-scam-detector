@@ -64,12 +64,20 @@ export class AppConfig {
         environment.ADMIN_EMAIL,
         "admin@spamscam.local"
       ).toLowerCase(),
-      adminPassword: AppConfig.readText(environment.ADMIN_PASSWORD, "Admin1234"),
+      adminPassword: AppConfig.readRequiredAdminPassword(environment.ADMIN_PASSWORD),
     });
   }
 
   private static readText(value: string | undefined, fallback: string): string {
     return value && value.trim().length > 0 ? value.trim() : fallback;
+  }
+
+  private static readRequiredAdminPassword(value: string | undefined): string {
+    if (value === undefined || value.trim() === "") {
+      throw new AppError("ADMIN_PASSWORD is required.");
+    }
+
+    return value.trim();
   }
 
   private static readPath(value: string | undefined, fallback: string): string {

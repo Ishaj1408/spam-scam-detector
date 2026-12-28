@@ -20,12 +20,7 @@ On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
 API keys stay in `.env` and are never hard-coded.
 
-On first start, the app creates a default admin from `.env`:
-
-- Email: `admin@spamscam.local`
-- Password: `Admin1234`
-
-Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` before sharing the database.
+On first start, the app creates a default admin from `.env`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first run. Keep the real password in `.env` only.
 
 ## Run
 

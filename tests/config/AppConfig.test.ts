@@ -3,7 +3,7 @@ import { AppError } from "../../src/errors/AppError";
 
 describe("AppConfig", () => {
   it("uses default paths and session timeout when settings are missing", () => {
-    const config = AppConfig.load({});
+    const config = AppConfig.load({ ADMIN_PASSWORD: "Admin1234" });
 
     expect(config.databasePath).toContain("spam-scam-detector.db");
     expect(config.sessionTimeoutMinutes).toBe(15);
@@ -17,6 +17,7 @@ describe("AppConfig", () => {
       SESSION_TIMEOUT_MINUTES: "20",
       AI_PROVIDER: "groq",
       GROQ_API_KEY: "test-key",
+      ADMIN_PASSWORD: "Admin1234",
     });
 
     expect(config.databasePath).toContain("custom.db");
@@ -26,12 +27,21 @@ describe("AppConfig", () => {
   });
 
   it("rejects an unsupported AI provider", () => {
-    expect(() => AppConfig.load({ AI_PROVIDER: "openai" })).toThrow(AppError);
+    expect(() =>
+      AppConfig.load({ AI_PROVIDER: "openai", ADMIN_PASSWORD: "Admin1234" })
+    ).toThrow(AppError);
   });
 
   it("rejects a session timeout that is not a positive integer", () => {
-    expect(() => AppConfig.load({ SESSION_TIMEOUT_MINUTES: "0" })).toThrow(
-      AppError
-    );
+    expect(() =>
+      AppConfig.load({
+        SESSION_TIMEOUT_MINUTES: "0",
+        ADMIN_PASSWORD: "Admin1234",
+      })
+    ).toThrow(AppError);
+  });
+
+  it("requires an explicit admin password", () => {
+    expect(() => AppConfig.load({})).toThrow("ADMIN_PASSWORD is required.");
   });
 });
