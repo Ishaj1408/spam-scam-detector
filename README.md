@@ -51,7 +51,6 @@ src/models          entities and enums
 src/utils           validators and helpers
 src/config          application configuration
 tests/              unit tests
-config/             detection defaults
 data/               SQLite database and sample data
 ```
 
