@@ -43,6 +43,10 @@ export class SqliteDatabase {
     return this.connection;
   }
 
+  public runInTransaction<T>(work: () => T): T {
+    return this.getConnection().transaction(work)();
+  }
+
   public isOpen(): boolean {
     return this.connection !== undefined;
   }

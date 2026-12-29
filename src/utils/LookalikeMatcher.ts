@@ -14,8 +14,12 @@ export function findLookalikeMatch(
   const normalizedDomain = domain.toLowerCase();
 
   for (const brand of brands) {
-    if (normalizedDomain.includes(brand)) {
+    if (isOfficialBrandHost(normalizedDomain, brand)) {
       continue;
+    }
+
+    if (hostContainsBrand(normalizedDomain, brand)) {
+      return { part: brand, brand };
     }
 
     const labels = normalizedDomain.split(".");
@@ -31,14 +35,56 @@ export function findLookalikeMatch(
   return undefined;
 }
 
+const TWO_PART_SUFFIXES = ["co.in", "co.uk", "com.au", "co.jp"];
+
+export function registrableDomainOf(host: string): string {
+  const labels = host.toLowerCase().split(".").filter((label) => label !== "");
+  if (labels.length < 2) {
+    return host.toLowerCase();
+  }
+
+  const lastTwo = labels.slice(-2).join(".");
+  if (labels.length >= 3 && TWO_PART_SUFFIXES.includes(lastTwo)) {
+    return labels.slice(-3).join(".");
+  }
+
+  return lastTwo;
+}
+
+function isOfficialBrandHost(domain: string, brand: string): boolean {
+  const registrableDomain = registrableDomainOf(domain);
+  return (
+    registrableDomain === `${brand}.com` ||
+    registrableDomain.startsWith(`${brand}.`)
+  );
+}
+
+function hostContainsBrand(domain: string, brand: string): boolean {
+  return domain.split(".").some((label) => {
+    const parts = label.split(/[-_]/);
+    return parts.includes(brand) || label.includes(brand);
+  });
+}
+
 function isCloseToBrand(label: string, brand: string): boolean {
   const simplifiedLabel = label.replace(/[^a-z0-9]/g, "");
-  if (simplifiedLabel === brand) {
+  if (simplifiedLabel === "" || simplifiedLabel === brand) {
     return false;
   }
 
-  return levenshteinDistance(simplifiedLabel, brand) > 0 &&
-    levenshteinDistance(simplifiedLabel, brand) <= 2;
+  const distance = levenshteinDistance(simplifiedLabel, brand);
+  return distance > 0 && distance <= maxDistanceForBrand(brand);
+}
+
+function maxDistanceForBrand(brand: string): number {
+  if (brand.length <= 3) {
+    return 0;
+  }
+  if (brand.length === 4) {
+    return 1;
+  }
+
+  return 2;
 }
 
 function levenshteinDistance(left: string, right: string): number {

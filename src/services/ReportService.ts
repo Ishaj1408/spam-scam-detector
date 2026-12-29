@@ -5,6 +5,7 @@ import { ScamReport } from "../models/ScamReport";
 import { UserRole } from "../models/UserRole";
 import { ReportCountRepository } from "../repositories/ReportCountRepository";
 import { ScamReportRepository } from "../repositories/ScamReportRepository";
+import { SqliteDatabase } from "../repositories/SqliteDatabase";
 import { isReportableSourceType, isValidReportValue } from "../utils/ReportValidators";
 import { normalizeSourceValue } from "../utils/SourceNormalizer";
 import { NotificationService } from "./NotificationService";
@@ -17,6 +18,7 @@ export class ReportService {
     private readonly reportCounts: ReportCountRepository,
     private readonly sourceLists: SourceListService,
     private readonly sessions: SessionService,
+    private readonly database: SqliteDatabase,
     private readonly duplicateWindowHours: number,
     private readonly clock: () => Date = () => new Date(),
     private readonly notifications?: NotificationService,
@@ -42,13 +44,15 @@ export class ReportService {
       createdAt,
       ""
     );
-    this.reports.save(report);
-    this.reportCounts.saveReport(
-      request.sourceType,
-      normalizedValue,
-      reporter.id,
-      createdAt
-    );
+    this.database.runInTransaction(() => {
+      this.reports.save(report);
+      this.reportCounts.saveReport(
+        request.sourceType,
+        normalizedValue,
+        reporter.id,
+        createdAt
+      );
+    });
     const reportCount = this.reportCounts.countReports(
       request.sourceType,
       normalizedValue
@@ -73,12 +77,14 @@ export class ReportService {
   public confirm(reportId: string): ScamReport {
     const reviewer = this.assertCanReview();
     const report = this.requirePendingReport(reportId);
-    this.sourceLists.ensureBlacklisted(
-      report.sourceType,
-      report.value,
-      `Confirmed report ${report.id}`
-    );
-    const confirmed = this.review(report, ReportStatus.Confirmed, reviewer.id);
+    const confirmed = this.database.runInTransaction(() => {
+      this.sourceLists.ensureBlacklisted(
+        report.sourceType,
+        report.value,
+        `Confirmed report ${report.id}`
+      );
+      return this.review(report, ReportStatus.Confirmed, reviewer.id);
+    });
     this.notifySafely(() => this.notifications?.notifyReportStatus(confirmed));
     this.notifySafely(() => this.notifications?.notifyBlacklistUpdate(confirmed));
     return confirmed;

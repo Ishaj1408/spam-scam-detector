@@ -44,6 +44,7 @@ describe("NotificationService", () => {
       loadRuleConfig(),
       context.sourceLists,
       context.reportCounts,
+      context.sessions,
       notificationService
     );
     reportService = new ReportService(
@@ -51,6 +52,7 @@ describe("NotificationService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now,
       notificationService,
@@ -81,7 +83,7 @@ describe("NotificationService", () => {
     const unread = context.notifications.listUnread("USR-1001");
     expect(unread).toHaveLength(1);
     expect(unread[0].alertType).toBe("HIGH_RISK");
-    expect(unread[0].score).toBe(88);
+    expect(unread[0].score).toBe(98);
   });
 
   it("does not store an alert for a SAFE check", () => {
@@ -136,7 +138,7 @@ describe("NotificationService", () => {
     const logContents = fs.readFileSync(logPath, "utf8");
     expect(logContents).toContain("HIGH_RISK");
     expect(logContents).toContain("CHECK");
-    expect(logContents).toContain("88");
+    expect(logContents).toContain("98");
     expect(logContents).not.toContain("paypa1-secure.com");
     expect(logContents).not.toContain("verify now");
   });
@@ -190,6 +192,7 @@ describe("NotificationService", () => {
       loadRuleConfig(),
       context.sourceLists,
       context.reportCounts,
+      context.sessions,
       new NotificationService(
         new AlertPublisher([new FailingAlertService()]),
         context.notifications,
@@ -210,7 +213,7 @@ describe("NotificationService", () => {
       )
     );
 
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Scam);
   });
 
   it("keeps a confirmed report when notification delivery fails", () => {
@@ -225,6 +228,7 @@ describe("NotificationService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now,
       new NotificationService(

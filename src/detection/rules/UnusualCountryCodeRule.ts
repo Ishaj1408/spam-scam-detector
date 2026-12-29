@@ -16,8 +16,8 @@ export class UnusualCountryCodeRule implements IDetectionRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const digits = countryCodeOf(input.phoneNumber);
-    if (digits === "" || this.hasAllowedCountryCode(digits)) {
+    const countryCode = countryCodeOf(input.phoneNumber);
+    if (countryCode === "" || this.config.allowedCountryCodes.includes(countryCode)) {
       return LookupResult.miss();
     }
 
@@ -29,9 +29,5 @@ export class UnusualCountryCodeRule implements IDetectionRule {
         input.phoneNumber
       )
     );
-  }
-
-  private hasAllowedCountryCode(digits: string): boolean {
-    return this.config.allowedCountryCodes.some((code) => digits.startsWith(code));
   }
 }

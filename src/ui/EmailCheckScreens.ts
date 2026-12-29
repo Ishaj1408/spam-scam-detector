@@ -19,7 +19,20 @@ export class EmailCheckScreens {
     }
 
     const result = this.emailCheckService.check(request);
+    this.printExtractedLinks(this.emailCheckService.extractLinks(request));
     this.resultPrinter.print(result);
+  }
+
+  private printExtractedLinks(links: string[]): void {
+    console.log("Extracted links:");
+    if (links.length === 0) {
+      console.log("None");
+      return;
+    }
+
+    for (const link of links) {
+      console.log(link);
+    }
   }
 
   private async readRequest(): Promise<EmailCheckRequest | undefined> {

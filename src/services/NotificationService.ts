@@ -27,7 +27,10 @@ export class NotificationService {
   ) {}
 
   public notifyHighRisk(result: DetectionResult): void {
-    if (result.verdict !== Verdict.SpamScam || !this.sessions.isActive()) {
+    if (
+      (result.verdict !== Verdict.Spam && result.verdict !== Verdict.Scam) ||
+      !this.sessions.isActive()
+    ) {
       return;
     }
 
