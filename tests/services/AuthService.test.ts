@@ -87,6 +87,9 @@ describe("AuthService", () => {
       context.authService.login("meenakshi@test.com", "WrongPass1")
     ).toThrow(AppError);
     expect(() =>
+      context.authService.login("meenakshi@test.com", "WrongPass1")
+    ).toThrow("Invalid email or password.");
+    expect(() =>
       context.authService.login("meenakshi@test.com", "Password1")
     ).toThrow("Account is locked for 5 minutes after 3 failed login attempts.");
   });
@@ -103,6 +106,24 @@ describe("AuthService", () => {
     const profile = context.authService.login("meenakshi@test.com", "Password1");
 
     expect(profile.email).toBe("meenakshi@test.com");
+  });
+
+  it("resets the failed login count after the lockout window ends", () => {
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      expect(() =>
+        context.authService.login("meenakshi@test.com", "WrongPass1")
+      ).toThrow(AppError);
+    }
+
+    context.now = new Date("2026-12-22T00:06:00.000Z");
+    expect(() =>
+      context.authService.login("meenakshi@test.com", "WrongPass1")
+    ).toThrow("Invalid email or password.");
+
+    const storedUser = context.users.findByEmail("meenakshi@test.com").getValue();
+    expect(storedUser.failedLoginCount).toBe(1);
+    expect(storedUser.lockedUntil).toBe("");
   });
 
   it("stores a salted hash instead of the plain password", () => {

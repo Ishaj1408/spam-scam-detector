@@ -17,9 +17,12 @@ describe("PhoneCheckService", () => {
       new DetectionService(
         loadRuleConfig(),
         context.sourceLists,
-        context.reportCounts
-      )
+        context.reportCounts,
+        context.sessions
+      ),
+      context.sessions
     );
+    context.authService.login("admin@spamscam.local", "Admin1234");
   });
 
   afterEach(() => {
@@ -72,7 +75,7 @@ describe("PhoneCheckService", () => {
     );
 
     expect(result.triggeredRules[0].ruleName).toBe("Blacklisted number");
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Spam);
   });
 
   it("adds report-count points when many users reported the number", () => {
@@ -235,5 +238,13 @@ describe("PhoneCheckService", () => {
     expect(result.triggeredRules.map((rule) => rule.ruleName)).not.toContain(
       "Repeated reports in a short time"
     );
+  });
+
+  it("requires a login before scoring a number", () => {
+    context.authService.logout();
+
+    expect(() =>
+      phoneCheckService.check(new PhoneCheckRequest("+91 98765 43210"))
+    ).toThrow("Your session has expired. Please log in again.");
   });
 });
