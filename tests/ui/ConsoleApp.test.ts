@@ -32,15 +32,17 @@ describe("ConsoleApp", () => {
     );
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("1. Login");
-    expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
-    expect(logSpy).toHaveBeenCalledWith("3. Exit");
-    expect(logSpy).toHaveBeenCalledWith("Goodbye.");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("1. Login");
+      expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
+      expect(logSpy).toHaveBeenCalledWith("3. Exit");
+      expect(logSpy).toHaveBeenCalledWith("Goodbye.");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("runs a detection check and prints score, verdict, and triggered rules", async () => {
@@ -68,18 +70,20 @@ describe("ConsoleApp", () => {
     );
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("4. Run Detection");
-    expect(logSpy).toHaveBeenCalledWith("Analyzing...");
-    expect(logSpy).toHaveBeenCalledWith(expect.stringMatching(/^Risk Score : \d+ \/ 100$/));
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
-    expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
-    expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
-    expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
-    expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("4. Run Detection");
+      expect(logSpy).toHaveBeenCalledWith("Analyzing...");
+      expect(logSpy).toHaveBeenCalledWith(expect.stringMatching(/^Risk Score : \d+ \/ 100$/));
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
+      expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
+      expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
+      expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
+      expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 });

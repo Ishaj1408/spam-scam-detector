@@ -59,6 +59,7 @@ export class SourceListService {
   }
 
   public checkSource(sourceType: SourceType, value: string): SourceMatchStatus {
+    this.sessions.requireUser();
     const normalizedValue = normalizeSourceValue(sourceType, value);
     const lookup = this.sourceLists.findAnyMatch(sourceType, normalizedValue);
     if (!lookup.found) {
