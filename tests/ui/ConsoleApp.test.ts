@@ -25,7 +25,8 @@ function createConsoleApp(
 ): ConsoleApp {
   const detectionService = new DetectionService(
     loadRuleConfig(),
-    context.sourceLists
+    context.sourceLists,
+    context.sessions
   );
 
   return new ConsoleApp(
@@ -46,15 +47,17 @@ describe("ConsoleApp", () => {
     const consoleApp = createConsoleApp(context, ["3"]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("1. Login");
-    expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
-    expect(logSpy).toHaveBeenCalledWith("3. Exit");
-    expect(logSpy).toHaveBeenCalledWith("Goodbye.");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("1. Login");
+      expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
+      expect(logSpy).toHaveBeenCalledWith("3. Exit");
+      expect(logSpy).toHaveBeenCalledWith("Goodbye.");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("runs a detection check and prints score, verdict, and triggered rules", async () => {
@@ -74,23 +77,25 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("--- Check Email ---");
-    expect(logSpy).toHaveBeenCalledWith("Extracted links:");
-    expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
-    expect(logSpy).toHaveBeenCalledWith("Analyzing...");
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
-    expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
-    expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
-    expect(logSpy).toHaveBeenCalledWith("[+10] Insecure HTTP URL (http://bit.ly/x9Kd)");
-    expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
-    expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
-    expect(logSpy).toHaveBeenCalledWith("5 rule(s) triggered. Score 98.");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("--- Check Email ---");
+      expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+      expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
+      expect(logSpy).toHaveBeenCalledWith("Analyzing...");
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
+      expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
+      expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
+      expect(logSpy).toHaveBeenCalledWith("[+10] Insecure HTTP URL (http://bit.ly/x9Kd)");
+      expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
+      expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
+      expect(logSpy).toHaveBeenCalledWith("5 rule(s) triggered. Score 98.");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user check an email from the user menu", async () => {
@@ -113,16 +118,18 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("1. Check Email");
-    expect(logSpy).toHaveBeenCalledWith("Sender must be a valid email address.");
-    expect(logSpy).toHaveBeenCalledWith("Extracted links:");
-    expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("1. Check Email");
+      expect(logSpy).toHaveBeenCalledWith("Sender must be a valid email address.");
+      expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+      expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 });

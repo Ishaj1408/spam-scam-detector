@@ -15,7 +15,7 @@ describe("EmailCheckService", () => {
   beforeEach(() => {
     context = new AuthTestContext();
     emailCheckService = new EmailCheckService(
-      new DetectionService(loadRuleConfig(), context.sourceLists),
+      new DetectionService(loadRuleConfig(), context.sourceLists, context.sessions),
       context.sessions
     );
     context.authService.login("admin@spamscam.local", "Admin1234");
@@ -36,7 +36,7 @@ describe("EmailCheckService", () => {
     );
 
     expect(result.score).toBe(98);
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Scam);
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toEqual([
       "Look-alike domain",
       "Shortened URL detected",
@@ -109,7 +109,7 @@ describe("EmailCheckService", () => {
     );
 
     expect(result.triggeredRules[0].ruleName).toBe("Blacklisted source");
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Spam);
   });
 
   it("flags a blacklisted URL in the email body", () => {

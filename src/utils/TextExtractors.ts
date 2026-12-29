@@ -20,5 +20,13 @@ export function extractUrlHost(url: string): string {
 
 export function containsKeyword(text: string, keywords: string[]): boolean {
   const normalizedText = text.toLowerCase();
-  return keywords.some((keyword) => normalizedText.includes(keyword.toLowerCase()));
+  return keywords.some((keyword) => matchesWholeKeyword(normalizedText, keyword));
+}
+
+function matchesWholeKeyword(text: string, keyword: string): boolean {
+  const escapedKeyword = keyword
+    .toLowerCase()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`(?:^|[^a-z0-9])${escapedKeyword}(?:$|[^a-z0-9])`);
+  return pattern.test(text);
 }

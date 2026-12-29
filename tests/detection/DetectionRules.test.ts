@@ -28,6 +28,69 @@ describe("Detection rules", () => {
     expect(result.getValue().detail).toBe("paypa1 vs paypal");
   });
 
+  it("flags brand look-alikes that are not the exact brand domain", () => {
+    const rule = new LookalikeDomainRule(config);
+
+    expect(
+      rule.evaluate(
+        new CheckInput(InputType.Email, "alerts@paypal-secure.com", "Hi", "Body")
+      ).found
+    ).toBe(true);
+    expect(
+      rule.evaluate(
+        new CheckInput(InputType.Email, "alerts@paypal.com.evil.xyz", "Hi", "Body")
+      ).found
+    ).toBe(true);
+    expect(
+      rule.evaluate(
+        new CheckInput(InputType.Email, "support@paypal.com", "Hi", "Body")
+      ).found
+    ).toBe(false);
+  });
+
+  it("does not fuzzy-match short brand names", () => {
+    const rule = new LookalikeDomainRule(config);
+
+    expect(
+      rule.evaluate(
+        new CheckInput(InputType.Email, "alerts@sbj-secure.com", "Hi", "Body")
+      ).found
+    ).toBe(false);
+    expect(
+      rule.evaluate(
+        new CheckInput(InputType.Email, "alerts@sbi-secure.com", "Hi", "Body")
+      ).found
+    ).toBe(true);
+  });
+
+  it("does not treat ordinary words as OTP or bank keywords", () => {
+    const otpRule = new SuspiciousKeywordRule(
+      "otp-request",
+      "OTP or PIN request",
+      config.keywords.otp,
+      config.weights.otpRequest,
+      [InputType.Email, InputType.Message]
+    );
+    const bankRule = new SuspiciousKeywordRule(
+      "impersonation",
+      "Bank or courier impersonation",
+      config.keywords.impersonation,
+      config.weights.impersonation,
+      [InputType.Email, InputType.Message]
+    );
+
+    expect(
+      otpRule.evaluate(
+        new CheckInput(InputType.Message, "", "", "Your shipping is on the way.")
+      ).found
+    ).toBe(false);
+    expect(
+      bankRule.evaluate(
+        new CheckInput(InputType.Message, "", "", "Thanks for banking with us.")
+      ).found
+    ).toBe(false);
+  });
+
   it("flags a shortened URL in the email subject", () => {
     const result = new ShortenedUrlRule(config).evaluate(
       new CheckInput(
@@ -132,9 +195,11 @@ describe("Detection rules", () => {
         "suspicious-tld",
         "insecure-http",
         "excessive-subdomains",
+        "lottery-language",
+        "otp-request",
+        "impersonation",
       ])
     );
-    expect(emailRuleIds).not.toContain("otp-request");
     expect(messageRuleIds).toEqual(
       expect.arrayContaining(["lottery-language", "otp-request", "impersonation"])
     );
