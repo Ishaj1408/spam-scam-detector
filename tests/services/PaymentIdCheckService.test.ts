@@ -17,9 +17,12 @@ describe("PaymentIdCheckService", () => {
       new DetectionService(
         loadRuleConfig(),
         context.sourceLists,
-        context.reportCounts
-      )
+        context.reportCounts,
+        context.sessions
+      ),
+      context.sessions
     );
+    context.authService.login("admin@spamscam.local", "Admin1234");
   });
 
   afterEach(() => {
@@ -87,7 +90,7 @@ describe("PaymentIdCheckService", () => {
     );
 
     expect(result.triggeredRules[0].ruleName).toBe("Blacklisted payment ID");
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Scam);
   });
 
   it("adds report-count points when many users reported the payment ID", () => {
@@ -158,5 +161,13 @@ describe("PaymentIdCheckService", () => {
     expect(recentResult.triggeredRules.map((rule) => rule.ruleName)).toContain(
       "Repeated reports in a short time"
     );
+  });
+
+  it("requires a login before scoring a payment ID", () => {
+    context.authService.logout();
+
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest("meenakshi@okaxis"))
+    ).toThrow("Your session has expired. Please log in again.");
   });
 });

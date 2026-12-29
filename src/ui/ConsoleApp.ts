@@ -1,6 +1,7 @@
 import { SchemaInitializer } from "../repositories/SchemaInitializer";
 import { SqliteDatabase } from "../repositories/SqliteDatabase";
 import { AuthService } from "../services/AuthService";
+import { DetectionService } from "../services/DetectionService";
 import { EmailCheckService } from "../services/EmailCheckService";
 import { MessageCheckService } from "../services/MessageCheckService";
 import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
@@ -28,6 +29,7 @@ export class ConsoleApp {
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
     private readonly sourceLists: SourceListService,
+    private readonly detectionService: DetectionService,
     private readonly emailCheckService: EmailCheckService,
     private readonly messageCheckService: MessageCheckService,
     private readonly phoneCheckService: PhoneCheckService,
@@ -74,12 +76,7 @@ export class ConsoleApp {
         phoneCheckScreens,
         urlCheckScreens,
         paymentIdCheckScreens
-      ),
-      emailCheckScreens,
-      messageCheckScreens,
-      phoneCheckScreens,
-      urlCheckScreens,
-      paymentIdCheckScreens
+      )
     );
 
     let keepRunning = true;

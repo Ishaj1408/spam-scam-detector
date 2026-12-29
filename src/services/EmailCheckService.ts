@@ -6,11 +6,16 @@ import { InputType } from "../models/InputType";
 import { isValidEmail } from "../utils/AuthValidators";
 import { extractUrls } from "../utils/TextExtractors";
 import { DetectionService } from "./DetectionService";
+import { SessionService } from "./SessionService";
 
 export class EmailCheckService {
-  public constructor(private readonly detectionService: DetectionService) {}
+  public constructor(
+    private readonly detectionService: DetectionService,
+    private readonly sessions: SessionService
+  ) {}
 
   public check(request: EmailCheckRequest): DetectionResult {
+    this.sessions.requireUser();
     this.assertValidRequest(request);
 
     return this.detectionService.detect(
