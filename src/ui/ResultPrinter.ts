@@ -32,6 +32,7 @@ export class ResultPrinter {
           : "";
       console.log(`[+${rule.points}] ${rule.ruleName}${detail}`);
     }
+    console.log(result.summary);
   }
 
   private printAnalysis(analysis: AiCheckAnalysis): void {

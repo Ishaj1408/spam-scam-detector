@@ -80,7 +80,7 @@ describe("AnalyticsService", () => {
     context.authService.login("admin@spamscam.local", "Admin1234");
 
     expect(analytics.verdictCounts(analytics.emptyFilters())[0]).toEqual(
-      expect.objectContaining({ label: Verdict.SpamScam, count: 1 })
+      expect.objectContaining({ label: Verdict.Scam, count: 1 })
     );
     expect(analytics.categoryDistribution(analytics.emptyFilters())[0].label).toBe(
       ScamCategory.Phishing
@@ -98,6 +98,7 @@ describe("AnalyticsService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now
     );
@@ -149,10 +150,10 @@ describe("AnalyticsService", () => {
 
 function spamResult(): DetectionResult {
   return new DetectionResult(
-    88,
-    Verdict.SpamScam,
+    98,
+    Verdict.Scam,
     [new RuleHit("lookalike", "Look-alike domain", 30, "paypa1 vs paypal")],
-    "spam"
+    "scam"
   );
 }
 
@@ -161,10 +162,10 @@ function phishingAnalysis(): AiCheckAnalysis {
     "Look-alike domain",
     ScamCategory.Phishing,
     "Delete and report.",
-    88,
+    98,
     0,
-    88,
-    Verdict.SpamScam,
+    98,
+    Verdict.Scam,
     "",
     true,
     "fallback"

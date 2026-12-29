@@ -2,7 +2,7 @@ import { CheckInput } from "../../models/CheckInput";
 import { InputType } from "../../models/InputType";
 import { LookupResult } from "../../models/LookupResult";
 import { RuleHit } from "../../models/RuleHit";
-import { digitsOf } from "../../utils/PhoneValidators";
+import { digitsOf, nationalDigitsOf } from "../../utils/PhoneValidators";
 import { IDetectionRule } from "../IDetectionRule";
 import { RuleConfig } from "../RuleConfig";
 
@@ -17,7 +17,8 @@ export class RiskyPhonePatternRule implements IDetectionRule {
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
     const digits = digitsOf(input.phoneNumber);
-    if (!this.isRisky(digits)) {
+    const nationalDigits = nationalDigitsOf(input.phoneNumber);
+    if (!this.isRisky(digits) && !this.isRisky(nationalDigits)) {
       return LookupResult.miss();
     }
 

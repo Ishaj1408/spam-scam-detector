@@ -20,12 +20,9 @@ On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
 API keys stay in `.env` and are never hard-coded.
 
-On first start, the app creates a default admin from `.env`:
+When Gemini or Groq is configured, check text and report details are sent to that provider for an explanation. OTP-like codes in the message body are redacted before they are sent. If the provider is unavailable, the app keeps the rule-based result.
 
-- Email: `admin@spamscam.local`
-- Password: `Admin1234`
-
-Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` before sharing the database.
+On first start, the app creates a default admin from `.env`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first run. Keep the real password in `.env` only.
 
 Rule weights, thresholds, and keywords live in `config/detection-rules.json`.
 
@@ -47,7 +44,14 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, unread notifications are shown, then users can check content, view their own check history, and open Reports. Each check is saved without the message body. Analysts can open Analytics from Reports. Admins use Analytics for verdict counts, scam categories, trends, top rules, reported sources, blacklist candidates, and CSV export.
+After login, unread notifications are shown, then users and analysts can check content and open Reports. Each check prints a score, verdict, triggered rules, and an AI explanation, and is saved without the message body. Users and analysts can view their own check history. Analysts can open Analytics from Reports. Admins use Analytics for verdict counts, scam categories, trends, top rules, reported sources, blacklist candidates, and CSV export. If the AI provider is unavailable, the app keeps the rule-based result. Analysts and admins can confirm or reject pending reports after seeing AI review advice.
+
+| Score | Verdict |
+| --- | --- |
+| 0 to 29 | SAFE |
+| 30 to 69 | SUSPICIOUS |
+| 70 to 84 | SPAM |
+| 85 to 100 | SCAM |
 
 ## Test
 
@@ -68,7 +72,6 @@ src/models          entities and enums
 src/utils           validators and helpers
 src/config          application configuration
 tests/              unit tests
-config/             detection defaults
 data/               SQLite database and sample data
 ```
 

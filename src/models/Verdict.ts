@@ -1,5 +1,6 @@
 export enum Verdict {
   Safe = "SAFE",
   Suspicious = "SUSPICIOUS",
-  SpamScam = "SPAM / SCAM",
+  Spam = "SPAM",
+  Scam = "SCAM",
 }

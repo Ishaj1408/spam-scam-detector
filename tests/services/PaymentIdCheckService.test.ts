@@ -17,9 +17,12 @@ describe("PaymentIdCheckService", () => {
       new DetectionService(
         loadRuleConfig(),
         context.sourceLists,
-        context.reportCounts
-      )
+        context.reportCounts,
+        context.sessions
+      ),
+      context.sessions
     );
+    context.authService.login("admin@spamscam.local", "Admin1234");
   });
 
   afterEach(() => {
@@ -38,6 +41,21 @@ describe("PaymentIdCheckService", () => {
   it("rejects an invalid payment ID format", () => {
     expect(() =>
       paymentIdCheckService.check(new PaymentIdCheckRequest("not-a-payment-id"))
+    ).toThrow("Payment ID must look like name@bank");
+  });
+
+  it("rejects a local part that starts or ends with a dot", () => {
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest(".name@okaxis"))
+    ).toThrow("Payment ID must look like name@bank");
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest("name.@okaxis"))
+    ).toThrow("Payment ID must look like name@bank");
+  });
+
+  it("rejects a handle that contains a hyphen", () => {
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest("name@upi-pay"))
     ).toThrow("Payment ID must look like name@bank");
   });
 
@@ -72,7 +90,7 @@ describe("PaymentIdCheckService", () => {
     );
 
     expect(result.triggeredRules[0].ruleName).toBe("Blacklisted payment ID");
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Scam);
   });
 
   it("adds report-count points when many users reported the payment ID", () => {
@@ -105,5 +123,51 @@ describe("PaymentIdCheckService", () => {
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
       "Suspicious payment ID pattern"
     );
+  });
+
+  it("flags a report burst only for recent reports from many users", () => {
+    const now = new Date();
+    const recentIso = now.toISOString();
+    const oldIso = new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString();
+
+    for (let index = 1; index <= 6; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.PaymentId,
+        "old.burst@upi",
+        `USR-OLD-${index}`,
+        oldIso
+      );
+    }
+
+    const oldResult = paymentIdCheckService.check(
+      new PaymentIdCheckRequest("old.burst@upi")
+    );
+    expect(oldResult.triggeredRules.map((rule) => rule.ruleName)).not.toContain(
+      "Repeated reports in a short time"
+    );
+
+    for (let index = 1; index <= 6; index += 1) {
+      context.reportCounts.saveReport(
+        SourceType.PaymentId,
+        "new.burst@upi",
+        `USR-NEW-${index}`,
+        recentIso
+      );
+    }
+
+    const recentResult = paymentIdCheckService.check(
+      new PaymentIdCheckRequest("new.burst@upi")
+    );
+    expect(recentResult.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Repeated reports in a short time"
+    );
+  });
+
+  it("requires a login before scoring a payment ID", () => {
+    context.authService.logout();
+
+    expect(() =>
+      paymentIdCheckService.check(new PaymentIdCheckRequest("meenakshi@okaxis"))
+    ).toThrow("Your session has expired. Please log in again.");
   });
 });
