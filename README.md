@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is project setup: TypeScript, SQLite, configuration, tests, and the layered folder structure.
+This repository is built one feature at a time. The current branch is authentication: sign up, login, roles, sessions, and profile management.
 
 ## Requirements
 
@@ -20,6 +20,8 @@ On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
 API keys stay in `.env` and are never hard-coded.
 
+On first start, the app creates a default admin from `.env`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first run. Keep the real password in `.env` only.
+
 ## Run
 
 ```bash
@@ -31,6 +33,12 @@ For TypeScript without a separate build step:
 ```bash
 npm run dev
 ```
+
+Main menu:
+
+1. Login
+2. Sign Up
+3. Exit
 
 ## Test
 
@@ -56,4 +64,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Project setup is complete. The next feature is authentication.
+Authentication is complete. The next feature is blacklist and whitelist.
