@@ -91,7 +91,11 @@ describe("AI adapters", () => {
 
   it("selects Groq when that provider is configured", () => {
     const service = new AiServiceFactory(new StubHttpClient({})).create(
-      AppConfig.load({ AI_PROVIDER: "groq", GROQ_API_KEY: "abc" })
+      AppConfig.load({
+        AI_PROVIDER: "groq",
+        GROQ_API_KEY: "abc",
+        ADMIN_PASSWORD: "Admin1234",
+      })
     );
 
     expect(service).toBeInstanceOf(GroqAdapter);

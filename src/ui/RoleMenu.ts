@@ -1,4 +1,5 @@
 import { AppError } from "../errors/AppError";
+import { InputType } from "../models/InputType";
 import { ListKind } from "../models/ListKind";
 import { UserProfile } from "../models/UserAccount";
 import { parseUserRole, UserRole } from "../models/UserRole";
@@ -7,13 +8,8 @@ import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
-import { EmailCheckScreens } from "./EmailCheckScreens";
-import { MessageCheckScreens } from "./MessageCheckScreens";
-import { PhoneCheckScreens } from "./PhoneCheckScreens";
-import { SourceListScreens } from "./SourceListScreens";
-import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { ReportScreens } from "./ReportScreens";
-import { UrlCheckScreens } from "./UrlCheckScreens";
+import { SourceListScreens } from "./SourceListScreens";
 
 export class RoleMenu {
   public constructor(
@@ -23,11 +19,6 @@ export class RoleMenu {
     private readonly userManagement: UserManagementService,
     private readonly sourceListScreens: SourceListScreens,
     private readonly detectionScreens: DetectionScreens,
-    private readonly emailCheckScreens: EmailCheckScreens,
-    private readonly messageCheckScreens: MessageCheckScreens,
-    private readonly phoneCheckScreens: PhoneCheckScreens,
-    private readonly urlCheckScreens: UrlCheckScreens,
-    private readonly paymentIdCheckScreens: PaymentIdCheckScreens,
     private readonly reportScreens: ReportScreens
   ) {}
 
@@ -109,11 +100,6 @@ export class RoleMenu {
         return true;
       }
 
-      if (user.role === UserRole.Analyst && choice === "7") {
-        await this.sourceListScreens.manageAnalystBlacklist();
-        return true;
-      }
-
       if (user.role === UserRole.Admin && choice === "4") {
         await this.detectionScreens.runSelectedCheck();
         return true;
@@ -124,29 +110,34 @@ export class RoleMenu {
         return true;
       }
 
+      if (user.role === UserRole.Analyst && choice === "7") {
+        await this.sourceListScreens.manageAnalystBlacklist();
+        return true;
+      }
+
       if (user.role !== UserRole.Admin && choice === "6") {
         await this.reportScreens.open(user.role);
         return true;
       }
 
       if (user.role !== UserRole.Admin && choice === "1") {
-        await this.emailCheckScreens.checkEmail();
+        await this.detectionScreens.runCheck(InputType.Email);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "2") {
-        await this.messageCheckScreens.checkMessage();
+        await this.detectionScreens.runCheck(InputType.Message);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "3") {
-        await this.phoneCheckScreens.checkNumber();
+        await this.detectionScreens.runCheck(InputType.Phone);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "4") {
-        await this.urlCheckScreens.checkUrl();
+        await this.detectionScreens.runCheck(InputType.Url);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "5") {
-        await this.paymentIdCheckScreens.checkPaymentId();
+        await this.detectionScreens.runCheck(InputType.PaymentId);
         return true;
       }
 

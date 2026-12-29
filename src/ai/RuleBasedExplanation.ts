@@ -63,7 +63,7 @@ export class RuleBasedExplanation {
   }
 
   private actionForVerdict(verdict: Verdict): string {
-    if (verdict === Verdict.SpamScam) {
+    if (verdict === Verdict.Spam || verdict === Verdict.Scam) {
       return "Do not click links or share codes. Delete the content and report it.";
     }
     if (verdict === Verdict.Suspicious) {

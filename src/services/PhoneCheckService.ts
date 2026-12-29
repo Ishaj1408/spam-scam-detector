@@ -5,11 +5,16 @@ import { InputType } from "../models/InputType";
 import { PhoneCheckRequest } from "../models/PhoneCheckRequest";
 import { isValidPhoneFormat } from "../utils/PhoneValidators";
 import { DetectionService } from "./DetectionService";
+import { SessionService } from "./SessionService";
 
 export class PhoneCheckService {
-  public constructor(private readonly detectionService: DetectionService) {}
+  public constructor(
+    private readonly detectionService: DetectionService,
+    private readonly sessions: SessionService
+  ) {}
 
   public check(request: PhoneCheckRequest): DetectionResult {
+    this.sessions.requireUser();
     this.assertValidRequest(request);
 
     return this.detectionService.detect(this.toCheckInput(request));

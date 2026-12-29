@@ -92,11 +92,6 @@ export class ConsoleApp {
         urlCheckScreens,
         paymentIdCheckScreens
       ),
-      emailCheckScreens,
-      messageCheckScreens,
-      phoneCheckScreens,
-      urlCheckScreens,
-      paymentIdCheckScreens,
       reportScreens
     );
 

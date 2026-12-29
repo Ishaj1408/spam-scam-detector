@@ -56,7 +56,7 @@ describe("ExplanationService", () => {
     expect(analysis.ruleScore).toBe(60);
     expect(analysis.aiScoreAdjustment).toBe(20);
     expect(analysis.finalScore).toBe(80);
-    expect(analysis.finalVerdict).toBe(Verdict.SpamScam);
+    expect(analysis.finalVerdict).toBe(Verdict.Spam);
     expect(analysis.secondOpinionReason).toContain("more dangerous");
   });
 
@@ -65,11 +65,11 @@ describe("ExplanationService", () => {
 
     const analysis = await explanationService.explainCheck(
       new CheckInput(InputType.Email, "a@example.com", "Hi", "Hello"),
-      new DetectionResult(88, Verdict.SpamScam, [], "spam")
+      new DetectionResult(88, Verdict.Scam, [], "scam")
     );
 
     expect(analysis.finalScore).toBe(88);
-    expect(analysis.finalVerdict).toBe(Verdict.SpamScam);
+    expect(analysis.finalVerdict).toBe(Verdict.Scam);
     expect(analysis.aiScoreAdjustment).toBe(0);
   });
 
@@ -99,6 +99,7 @@ describe("ExplanationService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       24,
       () => context.now
     );
@@ -120,6 +121,7 @@ describe("ExplanationService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       24,
       () => context.now
     );
