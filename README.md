@@ -20,12 +20,7 @@ On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
 API keys stay in `.env` and are never hard-coded.
 
-On first start, the app creates a default admin from `.env`:
-
-- Email: `admin@spamscam.local`
-- Password: `Admin1234`
-
-Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` before sharing the database.
+On first start, the app creates a default admin from `.env`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first run. Keep the real password in `.env` only.
 
 Rule weights, thresholds, and keywords live in `config/detection-rules.json`.
 
@@ -49,6 +44,13 @@ Main menu:
 
 After login, users and analysts can check content and open Reports to submit a scam or view their own reports. Analysts and admins can confirm or reject pending reports. Each check prints a score, verdict, and triggered rules.
 
+| Score | Verdict |
+| --- | --- |
+| 0 to 29 | SAFE |
+| 30 to 69 | SUSPICIOUS |
+| 70 to 84 | SPAM |
+| 85 to 100 | SCAM |
+
 ## Test
 
 ```bash
@@ -68,7 +70,6 @@ src/models          entities and enums
 src/utils           validators and helpers
 src/config          application configuration
 tests/              unit tests
-config/             detection defaults
 data/               SQLite database and sample data
 ```
 

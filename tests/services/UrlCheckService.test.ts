@@ -17,9 +17,12 @@ describe("UrlCheckService", () => {
       new DetectionService(
         loadRuleConfig(),
         context.sourceLists,
-        context.reportCounts
-      )
+        context.reportCounts,
+        context.sessions
+      ),
+      context.sessions
     );
+    context.authService.login("admin@spamscam.local", "Admin1234");
   });
 
   afterEach(() => {
@@ -89,7 +92,7 @@ describe("UrlCheckService", () => {
     );
 
     expect(result.triggeredRules[0].ruleName).toBe("Blacklisted URL");
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Spam);
   });
 
   it("flags a look-alike HTTP URL with a suspicious TLD", () => {
@@ -136,5 +139,52 @@ describe("UrlCheckService", () => {
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
       "Excessive subdomains"
     );
+  });
+
+  it("flags a look-alike host whose registrable domain is not the brand", () => {
+    const result = urlCheckService.check(
+      new UrlCheckRequest("https://paypal.com.evil.xyz/login")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Look-alike domain"
+    );
+  });
+
+  it("flags a URL whose parent domain is blacklisted", () => {
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    context.sourceLists.addEntry(
+      ListKind.Blacklist,
+      SourceType.Domain,
+      "scam.example",
+      "Reported phishing domain"
+    );
+
+    const result = urlCheckService.check(
+      new UrlCheckRequest("https://login.scam.example/path")
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Blacklisted URL"
+    );
+    expect(result.verdict).toBe(Verdict.Spam);
+  });
+
+  it("rejects a URL that hides the real host behind userinfo", () => {
+    expect(() =>
+      urlCheckService.check(
+        new UrlCheckRequest("https://paypal.com@evil.xyz/login")
+      )
+    ).toThrow(
+      "URL must start with http:// or https:// and include a valid domain or IP address."
+    );
+  });
+
+  it("requires a login before scoring a URL", () => {
+    context.authService.logout();
+
+    expect(() =>
+      urlCheckService.check(new UrlCheckRequest("https://example.com/about"))
+    ).toThrow("Your session has expired. Please log in again.");
   });
 });

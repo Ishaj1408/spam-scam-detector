@@ -33,7 +33,8 @@ function createConsoleApp(
   const detectionService = new DetectionService(
     loadRuleConfig(),
     context.sourceLists,
-    context.reportCounts
+    context.reportCounts,
+    context.sessions
   );
 
   return new ConsoleApp(
@@ -43,11 +44,12 @@ function createConsoleApp(
     context.sessions,
     context.userManagement,
     context.sourceLists,
-    new EmailCheckService(detectionService),
-    new MessageCheckService(detectionService),
-    new PhoneCheckService(detectionService),
-    new UrlCheckService(detectionService),
-    new PaymentIdCheckService(detectionService),
+    detectionService,
+    new EmailCheckService(detectionService, context.sessions),
+    new MessageCheckService(detectionService, context.sessions),
+    new PhoneCheckService(detectionService, context.sessions),
+    new UrlCheckService(detectionService, context.sessions),
+    new PaymentIdCheckService(detectionService, context.sessions),
     new ReportService(
       context.scamReports,
       context.reportCounts,
@@ -66,15 +68,17 @@ describe("ConsoleApp", () => {
     const consoleApp = createConsoleApp(context, ["3"]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("1. Login");
-    expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
-    expect(logSpy).toHaveBeenCalledWith("3. Exit");
-    expect(logSpy).toHaveBeenCalledWith("Goodbye.");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("1. Login");
+      expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
+      expect(logSpy).toHaveBeenCalledWith("3. Exit");
+      expect(logSpy).toHaveBeenCalledWith("Goodbye.");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("runs a detection check and prints score, verdict, and triggered rules", async () => {
@@ -94,19 +98,25 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("--- Check Email ---");
-    expect(logSpy).toHaveBeenCalledWith("Analyzing...");
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 88 / 100");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
-    expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
-    expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
-    expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
-    expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("--- Check Email ---");
+      expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+      expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
+      expect(logSpy).toHaveBeenCalledWith("Analyzing...");
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
+      expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
+      expect(logSpy).toHaveBeenCalledWith("[+25] Shortened URL detected (http://bit.ly/x9Kd)");
+      expect(logSpy).toHaveBeenCalledWith("[+10] Insecure HTTP URL (http://bit.ly/x9Kd)");
+      expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
+      expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
+      expect(logSpy).toHaveBeenCalledWith("5 rule(s) triggered. Score 98.");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user check an email from the user menu", async () => {
@@ -129,15 +139,19 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("1. Check Email");
-    expect(logSpy).toHaveBeenCalledWith("Sender must be a valid email address.");
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 88 / 100");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("1. Check Email");
+      expect(logSpy).toHaveBeenCalledWith("Sender must be a valid email address.");
+      expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+      expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user check a message from the user menu", async () => {
@@ -157,18 +171,23 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("2. Check Message");
-    expect(logSpy).toHaveBeenCalledWith("--- Check Message ---");
-    expect(logSpy).toHaveBeenCalledWith("Message text is required.");
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 70 / 100");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
-    expect(logSpy).toHaveBeenCalledWith("[+20] Lottery or prize language");
-    expect(logSpy).toHaveBeenCalledWith("[+30] OTP or PIN request");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("2. Check Message");
+      expect(logSpy).toHaveBeenCalledWith("--- Check Message ---");
+      expect(logSpy).toHaveBeenCalledWith("Message text is required.");
+      expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+      expect(logSpy).toHaveBeenCalledWith("Extracted numbers:");
+      expect(logSpy).toHaveBeenCalledWith("None");
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 70 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM");
+      expect(logSpy).toHaveBeenCalledWith("[+20] Lottery or prize language");
+      expect(logSpy).toHaveBeenCalledWith("[+30] OTP or PIN request");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user check a number from the user menu", async () => {
@@ -196,18 +215,20 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("3. Check Number");
-    expect(logSpy).toHaveBeenCalledWith("--- Check Number ---");
-    expect(logSpy).toHaveBeenCalledWith(
-      "Number must contain 10 to 15 digits and may include +, spaces, or hyphens."
-    );
-    expect(logSpy).toHaveBeenCalledWith("[+70] Blacklisted number (+91 90000 00000)");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM / SCAM");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("3. Check Number");
+      expect(logSpy).toHaveBeenCalledWith("--- Check Number ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        "Number must contain 10 to 15 digits and may include +, spaces, or hyphens."
+      );
+      expect(logSpy).toHaveBeenCalledWith("[+70] Blacklisted number (+91 90000 00000)");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user check a URL from the user menu", async () => {
@@ -227,23 +248,25 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("4. Check URL");
-    expect(logSpy).toHaveBeenCalledWith("--- Check URL ---");
-    expect(logSpy).toHaveBeenCalledWith(
-      "URL must start with http:// or https:// and include a valid domain or IP address."
-    );
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 60 / 100");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SUSPICIOUS");
-    expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
-    expect(logSpy).toHaveBeenCalledWith("[+20] Suspicious TLD (xyz)");
-    expect(logSpy).toHaveBeenCalledWith(
-      "[+10] Insecure HTTP URL (http://paypa1-secure.xyz/login)"
-    );
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("4. Check URL");
+      expect(logSpy).toHaveBeenCalledWith("--- Check URL ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        "URL must start with http:// or https:// and include a valid domain or IP address."
+      );
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 60 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SUSPICIOUS");
+      expect(logSpy).toHaveBeenCalledWith("[+30] Look-alike domain (paypa1 vs paypal)");
+      expect(logSpy).toHaveBeenCalledWith("[+20] Suspicious TLD (xyz)");
+      expect(logSpy).toHaveBeenCalledWith(
+        "[+10] Insecure HTTP URL (http://paypa1-secure.xyz/login)"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user check a payment ID from the user menu", async () => {
@@ -263,21 +286,23 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("5. Check Payment ID");
-    expect(logSpy).toHaveBeenCalledWith("--- Check Payment ID ---");
-    expect(logSpy).toHaveBeenCalledWith(
-      "Payment ID must look like name@bank, using letters, numbers, dots, hyphens, or underscores."
-    );
-    expect(logSpy).toHaveBeenCalledWith("Risk Score : 25 / 100");
-    expect(logSpy).toHaveBeenCalledWith("Verdict    : SAFE");
-    expect(logSpy).toHaveBeenCalledWith(
-      "[+25] Suspicious payment ID pattern (refund.support@upi)"
-    );
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("5. Check Payment ID");
+      expect(logSpy).toHaveBeenCalledWith("--- Check Payment ID ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        "Payment ID must look like name@bank, using letters, numbers, dots, hyphens, or underscores."
+      );
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 25 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SAFE");
+      expect(logSpy).toHaveBeenCalledWith(
+        "[+25] Suspicious payment ID pattern (refund.support@upi)"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user submit a scam report from the user menu", async () => {
@@ -300,18 +325,20 @@ describe("ConsoleApp", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("6. Reports");
-    expect(logSpy).toHaveBeenCalledWith("--- Report Scam ---");
-    expect(logSpy).toHaveBeenCalledWith(
-      "Report value does not match the selected type."
-    );
-    expect(logSpy).toHaveBeenCalledWith(
-      "Report submitted. Report ID: RPT-1001. Status: PENDING"
-    );
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("6. Reports");
+      expect(logSpy).toHaveBeenCalledWith("--- Report Scam ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        "Report value does not match the selected type."
+      );
+      expect(logSpy).toHaveBeenCalledWith(
+        "Report submitted. Report ID: RPT-1001. Status: PENDING"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 });

@@ -136,12 +136,15 @@ describe("ReportService", () => {
       context.authService.logout();
     }
 
+    context.authService.login("reporter4@test.com", "Password1");
     const phoneCheckService = new PhoneCheckService(
       new DetectionService(
         loadRuleConfig(),
         context.sourceLists,
-        context.reportCounts
-      )
+        context.reportCounts,
+        context.sessions
+      ),
+      context.sessions
     );
     const result = phoneCheckService.check(
       new PhoneCheckRequest("+91 90000 00000")
@@ -167,7 +170,7 @@ describe("ReportService", () => {
     );
 
     expect(() => reportService.confirm(report.id)).toThrow(
-      "Cannot confirm this report because +919000000000 is on the whitelist. An admin must remove it from the whitelist first."
+      "Cannot confirm this report because 919000000000 is on the whitelist. An admin must remove it from the whitelist first."
     );
     expect(reportService.listPendingReports().map((item) => item.id)).toContain(
       report.id
