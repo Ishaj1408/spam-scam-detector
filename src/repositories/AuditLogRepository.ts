@@ -3,5 +3,5 @@ import { AuditLog } from "../models/AuditLog";
 export interface AuditLogRepository {
   nextLogId(): string;
   save(entry: AuditLog): void;
-  listAll(): AuditLog[];
+  listAll(limit?: number): AuditLog[];
 }

@@ -43,17 +43,20 @@ describe("DashboardService", () => {
     history = new CheckHistoryService(
       context.detectionChecks,
       context.sessions,
-      () => context.now
+      () => context.now,
+      context.auditService
     );
     reports = new ReportService(
       context.scamReports,
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       ruleConfig.reportDuplicateWindowHours,
       () => context.now,
       notifications,
-      ruleConfig.reportCountThreshold
+      ruleConfig.reportCountThreshold,
+      context.auditService
     );
     dashboards = new DashboardService(
       context.sessions,
@@ -67,7 +70,8 @@ describe("DashboardService", () => {
         context.sessions,
         undefined,
         "data/exports-test",
-        () => context.now
+        () => context.now,
+        context.auditService
       ),
       ruleConfig.pendingReviewDays,
       () => context.now
@@ -93,6 +97,7 @@ describe("DashboardService", () => {
       loadRuleConfig(),
       context.sourceLists,
       context.reportCounts,
+      context.sessions,
       notifications
     ).detect(
       new CheckInput(
@@ -105,7 +110,7 @@ describe("DashboardService", () => {
 
     const dashboard = dashboards.userDashboard();
     expect(dashboard.recentChecks).toHaveLength(1);
-    expect(dashboard.recentChecks[0].verdict).toBe(Verdict.SpamScam);
+    expect(dashboard.recentChecks[0].verdict).toBe(Verdict.Scam);
     expect(dashboard.reports[0].status).toBe("PENDING");
     expect(dashboard.unreadAlerts.length).toBeGreaterThan(0);
     expect(dashboard.quickActions).toEqual([
@@ -170,7 +175,7 @@ describe("DashboardService", () => {
     expect(dashboard.pendingReviews).toHaveLength(1);
     expect(dashboard.pendingReviews[0].overdue).toBe(true);
     expect(dashboard.highRiskToday).toHaveLength(0);
-    expect(dashboard.newlyBlacklisted[0].value).toBe("+919000000000");
+    expect(dashboard.newlyBlacklisted[0].value).toBe("919000000000");
     expect(dashboard.topCategoriesThisWeek[0].label).toBe(ScamCategory.Phishing);
   });
 
@@ -192,10 +197,10 @@ describe("DashboardService", () => {
 
 function spamResult(): DetectionResult {
   return new DetectionResult(
-    88,
-    Verdict.SpamScam,
+    98,
+    Verdict.Scam,
     [new RuleHit("lookalike", "Look-alike domain", 30, "paypa1 vs paypal")],
-    "spam"
+    "scam"
   );
 }
 
@@ -204,10 +209,10 @@ function phishingAnalysis(): AiCheckAnalysis {
     "Look-alike domain",
     ScamCategory.Phishing,
     "Delete and report.",
-    88,
+    98,
     0,
-    88,
-    Verdict.SpamScam,
+    98,
+    Verdict.Scam,
     "",
     true,
     "fallback"

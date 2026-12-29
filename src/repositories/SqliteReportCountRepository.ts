@@ -29,7 +29,7 @@ export class SqliteReportCountRepository implements ReportCountRepository {
     const row = this.database
       .getConnection()
       .prepare(
-        `SELECT COUNT(*) AS report_count
+        `SELECT COUNT(DISTINCT reported_by) AS report_count
          FROM source_reports
          WHERE source_type = ? AND value = ? AND created_at >= ?`
       )

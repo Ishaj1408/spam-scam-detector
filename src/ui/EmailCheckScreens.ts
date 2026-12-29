@@ -24,10 +24,23 @@ export class EmailCheckScreens {
     }
 
     const result = this.emailCheckService.check(request);
+    this.printExtractedLinks(this.emailCheckService.extractLinks(request));
     const input = this.emailCheckService.toCheckInput(request);
     const analysis = await this.explanationService.explainCheck(input, result);
     this.checkHistory.record(input, result, analysis);
     this.resultPrinter.print(new CheckOutcome(result, analysis));
+  }
+
+  private printExtractedLinks(links: string[]): void {
+    console.log("Extracted links:");
+    if (links.length === 0) {
+      console.log("None");
+      return;
+    }
+
+    for (const link of links) {
+      console.log(link);
+    }
   }
 
   private async readRequest(): Promise<EmailCheckRequest | undefined> {

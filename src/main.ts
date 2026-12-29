@@ -78,6 +78,7 @@ async function startApplication(): Promise<void> {
     ruleConfig,
     sourceLists,
     reportCounts,
+    sessions,
     notificationService
   );
   const explanationService = new ExplanationService(
@@ -92,17 +93,21 @@ async function startApplication(): Promise<void> {
     reportCounts,
     sourceLists,
     sessions,
+    database,
     ruleConfig.reportDuplicateWindowHours,
     () => new Date(),
     notificationService,
     ruleConfig.reportCountThreshold,
     auditService
   );
-  const emailCheckService = new EmailCheckService(detectionService);
-  const messageCheckService = new MessageCheckService(detectionService);
-  const phoneCheckService = new PhoneCheckService(detectionService);
-  const urlCheckService = new UrlCheckService(detectionService);
-  const paymentIdCheckService = new PaymentIdCheckService(detectionService);
+  const emailCheckService = new EmailCheckService(detectionService, sessions);
+  const messageCheckService = new MessageCheckService(detectionService, sessions);
+  const phoneCheckService = new PhoneCheckService(detectionService, sessions);
+  const urlCheckService = new UrlCheckService(detectionService, sessions);
+  const paymentIdCheckService = new PaymentIdCheckService(
+    detectionService,
+    sessions
+  );
   const detectionChecks = new SqliteDetectionCheckRepository(database);
   const checkHistoryService = new CheckHistoryService(
     detectionChecks,

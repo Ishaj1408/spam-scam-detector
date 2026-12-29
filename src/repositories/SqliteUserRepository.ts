@@ -46,6 +46,22 @@ export class SqliteUserRepository implements UserRepository {
     return rows.map((row) => this.toAccount(row));
   }
 
+  public listIdsByRoles(roles: UserRole[], limit: number): string[] {
+    if (roles.length === 0) {
+      return [];
+    }
+
+    const placeholders = roles.map(() => "?").join(", ");
+    const rows = this.database
+      .getConnection()
+      .prepare(
+        `SELECT id FROM users WHERE role IN (${placeholders}) ORDER BY id LIMIT ?`
+      )
+      .all(...roles, limit) as Array<{ id: string }>;
+
+    return rows.map((row) => row.id);
+  }
+
   public save(user: UserAccount): void {
     try {
       this.database

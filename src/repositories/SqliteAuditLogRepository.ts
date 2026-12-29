@@ -52,11 +52,13 @@ export class SqliteAuditLogRepository implements AuditLogRepository {
     }
   }
 
-  public listAll(): AuditLog[] {
+  public listAll(limit = 100): AuditLog[] {
     const rows = this.database
       .getConnection()
-      .prepare("SELECT * FROM audit_logs ORDER BY created_at DESC, id DESC")
-      .all() as AuditLogRow[];
+      .prepare(
+        "SELECT * FROM audit_logs ORDER BY created_at DESC, id DESC LIMIT ?"
+      )
+      .all(limit) as AuditLogRow[];
 
     return rows.map(
       (row) =>
