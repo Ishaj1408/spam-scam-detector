@@ -15,6 +15,10 @@ export function isValidUrlFormat(value: string): boolean {
       return false;
     }
 
+    if (parsedUrl.username !== "" || parsedUrl.password !== "") {
+      return false;
+    }
+
     return isValidHost(parsedUrl.hostname);
   } catch {
     return false;

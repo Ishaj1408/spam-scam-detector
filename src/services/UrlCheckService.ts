@@ -5,11 +5,16 @@ import { InputType } from "../models/InputType";
 import { UrlCheckRequest } from "../models/UrlCheckRequest";
 import { isValidUrlFormat } from "../utils/UrlValidators";
 import { DetectionService } from "./DetectionService";
+import { SessionService } from "./SessionService";
 
 export class UrlCheckService {
-  public constructor(private readonly detectionService: DetectionService) {}
+  public constructor(
+    private readonly detectionService: DetectionService,
+    private readonly sessions: SessionService
+  ) {}
 
   public check(request: UrlCheckRequest): DetectionResult {
+    this.sessions.requireUser();
     this.assertValidRequest(request);
 
     return this.detectionService.detect(this.toCheckInput(request));

@@ -42,10 +42,10 @@ export class GeminiAdapter implements IAIService {
       throw new AppError("Gemini API key is not configured.");
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
     const response = await this.httpClient.postJson(
       url,
-      {},
+      { "x-goog-api-key": this.apiKey },
       {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: "application/json" },

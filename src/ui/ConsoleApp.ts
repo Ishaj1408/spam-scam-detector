@@ -111,11 +111,6 @@ export class ConsoleApp {
         urlCheckScreens,
         paymentIdCheckScreens
       ),
-      emailCheckScreens,
-      messageCheckScreens,
-      phoneCheckScreens,
-      urlCheckScreens,
-      paymentIdCheckScreens,
       reportScreens,
       analyticsScreens,
       new CheckHistoryScreens(this.checkHistoryService),

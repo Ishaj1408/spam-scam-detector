@@ -72,10 +72,10 @@ describe("AuditService", () => {
         "Secret body that must not be stored"
       ),
       new DetectionResult(
-        88,
-        Verdict.SpamScam,
+        98,
+        Verdict.Scam,
         [new RuleHit("lookalike", "Look-alike domain", 30, "paypa1 vs paypal")],
-        "spam"
+        "scam"
       ),
       new AiCheckAnalysis(
         "Look-alike domain",
@@ -83,8 +83,8 @@ describe("AuditService", () => {
         "Delete and report.",
         88,
         0,
-        88,
-        Verdict.SpamScam,
+        98,
+        Verdict.Scam,
         "",
         true,
         "fallback"
@@ -96,6 +96,7 @@ describe("AuditService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now,
       undefined,

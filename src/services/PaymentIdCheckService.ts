@@ -5,11 +5,16 @@ import { InputType } from "../models/InputType";
 import { PaymentIdCheckRequest } from "../models/PaymentIdCheckRequest";
 import { isValidPaymentIdFormat } from "../utils/PaymentIdValidators";
 import { DetectionService } from "./DetectionService";
+import { SessionService } from "./SessionService";
 
 export class PaymentIdCheckService {
-  public constructor(private readonly detectionService: DetectionService) {}
+  public constructor(
+    private readonly detectionService: DetectionService,
+    private readonly sessions: SessionService
+  ) {}
 
   public check(request: PaymentIdCheckRequest): DetectionResult {
+    this.sessions.requireUser();
     this.assertValidRequest(request);
 
     return this.detectionService.detect(this.toCheckInput(request));

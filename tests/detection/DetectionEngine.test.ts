@@ -29,7 +29,7 @@ describe("DetectionEngine", () => {
     scamMinScore: 70,
   };
 
-  it("maps scores onto SAFE, SUSPICIOUS, and SPAM / SCAM", () => {
+  it("maps scores onto SAFE, SUSPICIOUS, SPAM, and SCAM", () => {
     const input = new CheckInput(InputType.Message, "", "", "hello");
 
     expect(new DetectionEngine([new FixedScoreRule(10)], thresholds).evaluate(input).verdict).toBe(
@@ -39,7 +39,10 @@ describe("DetectionEngine", () => {
       Verdict.Suspicious
     );
     expect(new DetectionEngine([new FixedScoreRule(80)], thresholds).evaluate(input).verdict).toBe(
-      Verdict.SpamScam
+      Verdict.Spam
+    );
+    expect(new DetectionEngine([new FixedScoreRule(90)], thresholds).evaluate(input).verdict).toBe(
+      Verdict.Scam
     );
   });
 

@@ -1,4 +1,5 @@
 import { AppError } from "../errors/AppError";
+import { InputType } from "../models/InputType";
 import { ListKind } from "../models/ListKind";
 import { UserProfile } from "../models/UserAccount";
 import { parseUserRole, UserRole } from "../models/UserRole";
@@ -6,17 +7,12 @@ import { AuthService } from "../services/AuthService";
 import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
 import { ConsolePrompt } from "./ConsolePrompt";
-import { DetectionScreens } from "./DetectionScreens";
-import { EmailCheckScreens } from "./EmailCheckScreens";
-import { MessageCheckScreens } from "./MessageCheckScreens";
-import { PhoneCheckScreens } from "./PhoneCheckScreens";
-import { SourceListScreens } from "./SourceListScreens";
-import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { AnalyticsScreens } from "./AnalyticsScreens";
 import { AuditScreens } from "./AuditScreens";
 import { CheckHistoryScreens } from "./CheckHistoryScreens";
+import { DetectionScreens } from "./DetectionScreens";
 import { ReportScreens } from "./ReportScreens";
-import { UrlCheckScreens } from "./UrlCheckScreens";
+import { SourceListScreens } from "./SourceListScreens";
 
 export class RoleMenu {
   public constructor(
@@ -26,11 +22,6 @@ export class RoleMenu {
     private readonly userManagement: UserManagementService,
     private readonly sourceListScreens: SourceListScreens,
     private readonly detectionScreens: DetectionScreens,
-    private readonly emailCheckScreens: EmailCheckScreens,
-    private readonly messageCheckScreens: MessageCheckScreens,
-    private readonly phoneCheckScreens: PhoneCheckScreens,
-    private readonly urlCheckScreens: UrlCheckScreens,
-    private readonly paymentIdCheckScreens: PaymentIdCheckScreens,
     private readonly reportScreens: ReportScreens,
     private readonly analyticsScreens: AnalyticsScreens,
     private readonly checkHistoryScreens: CheckHistoryScreens,
@@ -89,6 +80,9 @@ export class RoleMenu {
 
     console.log("8. View Profile");
     console.log("9. Logout");
+    if (role === UserRole.Analyst) {
+      console.log("10. Check History");
+    }
   }
 
   private async handleChoice(choice: string, user: UserProfile): Promise<boolean> {
@@ -119,11 +113,6 @@ export class RoleMenu {
         return true;
       }
 
-      if (user.role === UserRole.Analyst && choice === "7") {
-        await this.sourceListScreens.manageAnalystBlacklist();
-        return true;
-      }
-
       if (user.role === UserRole.Admin && choice === "4") {
         await this.detectionScreens.runSelectedCheck();
         return true;
@@ -144,7 +133,15 @@ export class RoleMenu {
         return true;
       }
 
-      if (user.role === UserRole.User && choice === "7") {
+      if (user.role === UserRole.Analyst && choice === "7") {
+        await this.sourceListScreens.manageAnalystBlacklist();
+        return true;
+      }
+
+      if (
+        (user.role === UserRole.User && choice === "7") ||
+        (user.role === UserRole.Analyst && choice === "10")
+      ) {
         this.checkHistoryScreens.showOwnHistory();
         return true;
       }
@@ -155,23 +152,23 @@ export class RoleMenu {
       }
 
       if (user.role !== UserRole.Admin && choice === "1") {
-        await this.emailCheckScreens.checkEmail();
+        await this.detectionScreens.runCheck(InputType.Email);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "2") {
-        await this.messageCheckScreens.checkMessage();
+        await this.detectionScreens.runCheck(InputType.Message);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "3") {
-        await this.phoneCheckScreens.checkNumber();
+        await this.detectionScreens.runCheck(InputType.Phone);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "4") {
-        await this.urlCheckScreens.checkUrl();
+        await this.detectionScreens.runCheck(InputType.Url);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "5") {
-        await this.paymentIdCheckScreens.checkPaymentId();
+        await this.detectionScreens.runCheck(InputType.PaymentId);
         return true;
       }
 
