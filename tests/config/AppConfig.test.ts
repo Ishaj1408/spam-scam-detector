@@ -1,3 +1,4 @@
+import dotenv from "dotenv";
 import { AppConfig } from "../../src/config/AppConfig";
 import { AppError } from "../../src/errors/AppError";
 
@@ -43,5 +44,46 @@ describe("AppConfig", () => {
 
   it("requires an explicit admin password", () => {
     expect(() => AppConfig.load({})).toThrow("ADMIN_PASSWORD is required.");
+  });
+
+  it("does not load dotenv when a test environment object is passed", () => {
+    const dotenvConfig = jest.spyOn(dotenv, "config");
+    const previousDatabasePath = process.env.DATABASE_PATH;
+    process.env.DATABASE_PATH = "data/from-process-env.db";
+
+    try {
+      const config = AppConfig.load({ ADMIN_PASSWORD: "Admin1234" });
+
+      expect(dotenvConfig).not.toHaveBeenCalled();
+      expect(config.databasePath).toContain("spam-scam-detector.db");
+      expect(config.databasePath).not.toContain("from-process-env.db");
+    } finally {
+      dotenvConfig.mockRestore();
+      if (previousDatabasePath === undefined) {
+        delete process.env.DATABASE_PATH;
+      } else {
+        process.env.DATABASE_PATH = previousDatabasePath;
+      }
+    }
+  });
+
+  it("loads dotenv when no environment object is passed", () => {
+    const dotenvConfig = jest
+      .spyOn(dotenv, "config")
+      .mockReturnValue({ parsed: {} });
+    const previousAdminPassword = process.env.ADMIN_PASSWORD;
+    process.env.ADMIN_PASSWORD = "Admin1234";
+
+    try {
+      AppConfig.load();
+      expect(dotenvConfig).toHaveBeenCalledTimes(1);
+    } finally {
+      dotenvConfig.mockRestore();
+      if (previousAdminPassword === undefined) {
+        delete process.env.ADMIN_PASSWORD;
+      } else {
+        process.env.ADMIN_PASSWORD = previousAdminPassword;
+      }
+    }
   });
 });

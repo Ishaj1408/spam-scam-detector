@@ -28,13 +28,16 @@ describe("ConsoleApp", () => {
     );
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("1. Login");
-    expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
-    expect(logSpy).toHaveBeenCalledWith("3. Exit");
-    expect(logSpy).toHaveBeenCalledWith("Goodbye.");
-
-    logSpy.mockRestore();
+      expect(logSpy).toHaveBeenCalledWith("1. Login");
+      expect(logSpy).toHaveBeenCalledWith("2. Sign Up");
+      expect(logSpy).toHaveBeenCalledWith("3. Exit");
+      expect(logSpy).toHaveBeenCalledWith("Goodbye.");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 });

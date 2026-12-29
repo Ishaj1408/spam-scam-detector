@@ -37,35 +37,40 @@ export class AppConfig {
     this.adminPassword = values.adminPassword;
   }
 
-  public static load(environment: NodeJS.ProcessEnv = process.env): AppConfig {
-    dotenv.config({ quiet: true });
+  public static load(environment?: NodeJS.ProcessEnv): AppConfig {
+    const settings = environment ?? AppConfig.loadProcessEnvironment();
 
     const sessionTimeoutMinutes = AppConfig.readPositiveInteger(
-      environment.SESSION_TIMEOUT_MINUTES,
+      settings.SESSION_TIMEOUT_MINUTES,
       15,
       "SESSION_TIMEOUT_MINUTES"
     );
 
     return new AppConfig({
       databasePath: AppConfig.readPath(
-        environment.DATABASE_PATH,
+        settings.DATABASE_PATH,
         "data/spam-scam-detector.db"
       ),
       sessionTimeoutMinutes,
-      aiProvider: AppConfig.readAiProvider(environment.AI_PROVIDER),
-      geminiApiKey: environment.GEMINI_API_KEY ?? "",
-      groqApiKey: environment.GROQ_API_KEY ?? "",
+      aiProvider: AppConfig.readAiProvider(settings.AI_PROVIDER),
+      geminiApiKey: settings.GEMINI_API_KEY ?? "",
+      groqApiKey: settings.GROQ_API_KEY ?? "",
       notificationLogPath: AppConfig.readPath(
-        environment.NOTIFICATION_LOG_PATH,
+        settings.NOTIFICATION_LOG_PATH,
         "logs/notifications.log"
       ),
-      adminName: AppConfig.readText(environment.ADMIN_NAME, "System Admin"),
+      adminName: AppConfig.readText(settings.ADMIN_NAME, "System Admin"),
       adminEmail: AppConfig.readText(
-        environment.ADMIN_EMAIL,
+        settings.ADMIN_EMAIL,
         "admin@spamscam.local"
       ).toLowerCase(),
-      adminPassword: AppConfig.readRequiredAdminPassword(environment.ADMIN_PASSWORD),
+      adminPassword: AppConfig.readRequiredAdminPassword(settings.ADMIN_PASSWORD),
     });
+  }
+
+  private static loadProcessEnvironment(): NodeJS.ProcessEnv {
+    dotenv.config({ quiet: true });
+    return process.env;
   }
 
   private static readText(value: string | undefined, fallback: string): string {
