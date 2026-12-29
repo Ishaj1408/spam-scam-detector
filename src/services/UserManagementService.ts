@@ -52,11 +52,14 @@ export class UserManagementService {
   }
 
   private requireAdmin(): UserProfile {
-    const currentUser = this.sessions.requireUser();
-    if (currentUser.role !== UserRole.Admin) {
+    const sessionUser = this.sessions.requireUser();
+    const lookup = this.users.findById(sessionUser.id);
+    if (!lookup.found || lookup.getValue().role !== UserRole.Admin) {
       throw new AppError("Only an admin can manage user accounts.");
     }
 
+    const currentUser = lookup.getValue().toProfile();
+    this.sessions.refresh(currentUser);
     return currentUser;
   }
 }

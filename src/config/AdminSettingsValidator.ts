@@ -1,5 +1,10 @@
 import { AiProviderName } from "./AppConfig";
-import { RuleConfig, RuleWeights } from "../detection/RuleConfig";
+import {
+  RuleConfig,
+  RuleWeights,
+  validateRuleConfig,
+  withEnabledRules,
+} from "../detection/RuleConfig";
 import { AppError } from "../errors/AppError";
 import { AiRuntimeSettings } from "../models/AdminSettings";
 
@@ -57,7 +62,7 @@ export function parseStoredRuleConfig(stored: string): RuleConfig {
     throw new AppError("Stored rule settings are missing thresholds, weights, or keywords.");
   }
 
-  return parsed as unknown as RuleConfig;
+  return withEnabledRules(validateRuleConfig(parsed as unknown as RuleConfig));
 }
 
 export function parseStoredAiSettings(stored: string): AiRuntimeSettings {

@@ -47,10 +47,16 @@ export class DetectionEngine {
     if (score <= this.thresholds.safeMaxScore) {
       return Verdict.Safe;
     }
-    if (score < this.thresholds.scamMinScore) {
+    if (
+      score <= this.thresholds.suspiciousMaxScore ||
+      score < this.thresholds.scamMinScore
+    ) {
       return Verdict.Suspicious;
     }
-    return Verdict.SpamScam;
+    if (score < this.thresholds.scamMinScore + 15) {
+      return Verdict.Spam;
+    }
+    return Verdict.Scam;
   }
 
   private buildSummary(triggeredRules: RuleHit[], score: number): string {

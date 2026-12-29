@@ -23,7 +23,6 @@ export class DashboardScreens {
   }
 
   private printUserDashboard(dashboard: UserDashboard): void {
-    this.printUnreadAlerts(dashboard.unreadAlerts);
     console.log("--- USER DASHBOARD ---");
     this.printChecks("Recent checks and verdicts", dashboard.recentChecks);
     this.printReports("Reports submitted", dashboard.reports);

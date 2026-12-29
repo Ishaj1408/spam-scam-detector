@@ -18,9 +18,12 @@ describe("EmailCheckService", () => {
       new DetectionService(
         loadRuleConfig(),
         context.sourceLists,
-        context.reportCounts
-      )
+        context.reportCounts,
+        context.sessions
+      ),
+      context.sessions
     );
+    context.authService.login("admin@spamscam.local", "Admin1234");
   });
 
   afterEach(() => {
@@ -37,11 +40,12 @@ describe("EmailCheckService", () => {
       )
     );
 
-    expect(result.score).toBe(88);
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.score).toBe(98);
+    expect(result.verdict).toBe(Verdict.Scam);
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toEqual([
       "Look-alike domain",
       "Shortened URL detected",
+      "Insecure HTTP URL",
       "Urgency language",
       "Account threat wording",
     ]);
@@ -110,6 +114,44 @@ describe("EmailCheckService", () => {
     );
 
     expect(result.triggeredRules[0].ruleName).toBe("Blacklisted source");
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Spam);
+  });
+
+  it("flags a blacklisted URL in the email body", () => {
+    context.sourceLists.addEntry(
+      ListKind.Blacklist,
+      SourceType.Url,
+      "http://evil.example/login",
+      "Reported phishing link"
+    );
+
+    const result = emailCheckService.check(
+      new EmailCheckRequest(
+        "alerts@example.com",
+        "Please review",
+        "Open http://evil.example/login to continue.",
+        []
+      )
+    );
+
+    expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
+      "Blacklisted source"
+    );
+    expect(result.score).toBeGreaterThanOrEqual(70);
+  });
+
+  it("requires a login before scoring mail", () => {
+    context.authService.logout();
+
+    expect(() =>
+      emailCheckService.check(
+        new EmailCheckRequest(
+          "alerts@example.com",
+          "Hello",
+          "Please review this note.",
+          []
+        )
+      )
+    ).toThrow("Your session has expired. Please log in again.");
   });
 });

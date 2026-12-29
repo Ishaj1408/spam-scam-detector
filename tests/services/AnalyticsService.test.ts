@@ -80,7 +80,7 @@ describe("AnalyticsService", () => {
     context.authService.login("admin@spamscam.local", "Admin1234");
 
     expect(analytics.verdictCounts(analytics.emptyFilters())[0]).toEqual(
-      expect.objectContaining({ label: Verdict.SpamScam, count: 1 })
+      expect.objectContaining({ label: Verdict.Scam, count: 1 })
     );
     expect(analytics.categoryDistribution(analytics.emptyFilters())[0].label).toBe(
       ScamCategory.Phishing
@@ -98,6 +98,7 @@ describe("AnalyticsService", () => {
       context.reportCounts,
       context.sourceLists,
       context.sessions,
+      context.database,
       loadRuleConfig().reportDuplicateWindowHours,
       () => context.now
     );
@@ -128,14 +129,31 @@ describe("AnalyticsService", () => {
 
     expect(() => analytics.verdictCounts(analytics.emptyFilters())).toThrow(AppError);
   });
+
+  it("caps history and filtered checks at 100 rows", () => {
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.login("meenakshi@test.com", "Password1");
+    for (let index = 0; index < 101; index += 1) {
+      history.record(
+        new CheckInput(InputType.Email, "support@paypa1-secure.com", "Hi", "Body"),
+        spamResult(),
+        phishingAnalysis()
+      );
+    }
+
+    expect(history.listOwnChecks()).toHaveLength(100);
+
+    context.authService.login("admin@spamscam.local", "Admin1234");
+    expect(analytics.filterChecks(analytics.emptyFilters())).toHaveLength(100);
+  });
 });
 
 function spamResult(): DetectionResult {
   return new DetectionResult(
-    88,
-    Verdict.SpamScam,
+    98,
+    Verdict.Scam,
     [new RuleHit("lookalike", "Look-alike domain", 30, "paypa1 vs paypal")],
-    "spam"
+    "scam"
   );
 }
 
@@ -144,10 +162,10 @@ function phishingAnalysis(): AiCheckAnalysis {
     "Look-alike domain",
     ScamCategory.Phishing,
     "Delete and report.",
-    88,
+    98,
     0,
-    88,
-    Verdict.SpamScam,
+    98,
+    Verdict.Scam,
     "",
     true,
     "fallback"

@@ -40,7 +40,8 @@ describe("AdminConfigService", () => {
     const detectionService = new DetectionService(
       runtime.ruleConfig,
       context.sourceLists,
-      context.reportCounts
+      context.reportCounts,
+      context.sessions
     );
     const result = detectionService.detect(
       new CheckInput(
@@ -54,7 +55,7 @@ describe("AdminConfigService", () => {
     expect(result.triggeredRules.map((rule) => rule.ruleId)).not.toContain(
       "lookalike-domain"
     );
-    expect(result.score).toBe(58);
+    expect(result.score).toBe(68);
   });
 
   it("updates a rule weight and score thresholds", () => {

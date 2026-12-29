@@ -6,7 +6,11 @@ export class AlertPublisher {
 
   public publish(event: AlertEvent): void {
     for (const observer of this.observers) {
-      observer.notify(event);
+      try {
+        observer.notify(event);
+      } catch {
+        // Notification delivery is best-effort and must not hide a completed check or review.
+      }
     }
   }
 }

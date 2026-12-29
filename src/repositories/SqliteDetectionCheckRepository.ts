@@ -11,6 +11,8 @@ import {
 } from "./DetectionCheckRepository";
 import { SqliteDatabase } from "./SqliteDatabase";
 
+const QUERY_LIMIT = 100;
+
 interface CheckRow {
   id: string;
   user_id: string;
@@ -84,9 +86,10 @@ export class SqliteDetectionCheckRepository implements DetectionCheckRepository 
       .prepare(
         `SELECT * FROM detection_checks
          WHERE user_id = ?
-         ORDER BY created_at DESC`
+         ORDER BY created_at DESC
+         LIMIT ?`
       )
-      .all(userId) as CheckRow[];
+      .all(userId, QUERY_LIMIT) as CheckRow[];
     return rows.map((row) => this.toCheck(row));
   }
 
@@ -96,9 +99,10 @@ export class SqliteDetectionCheckRepository implements DetectionCheckRepository 
       .prepare(
         `SELECT * FROM detection_checks
          WHERE ${this.whereClause()}
-         ORDER BY created_at DESC`
+         ORDER BY created_at DESC
+         LIMIT ?`
       )
-      .all(...this.whereValues(filters)) as CheckRow[];
+      .all(...this.whereValues(filters), QUERY_LIMIT) as CheckRow[];
     return rows.map((row) => this.toCheck(row));
   }
 
@@ -128,9 +132,13 @@ export class SqliteDetectionCheckRepository implements DetectionCheckRepository 
            ON detection_checks.id = detection_rule_hits.check_id
          WHERE ${this.whereClause()}
          GROUP BY detection_rule_hits.rule_name
-         ORDER BY count DESC, label ASC`
+         ORDER BY count DESC, label ASC
+         LIMIT ?`
       )
-      .all(...this.whereValues(filters)) as Array<{ label: string; count: number }>;
+      .all(...this.whereValues(filters), QUERY_LIMIT) as Array<{
+      label: string;
+      count: number;
+    }>;
     return rows.map((row) => new AnalyticsRow(row.label, row.count));
   }
 

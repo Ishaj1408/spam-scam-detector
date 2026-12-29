@@ -36,20 +36,26 @@ export class ExplanationService {
     analysis: AiCheckAnalysis
   ): void {
     if (
-      result.verdict === Verdict.SpamScam ||
-      analysis.finalVerdict !== Verdict.SpamScam
+      result.verdict === Verdict.Spam ||
+      result.verdict === Verdict.Scam ||
+      (analysis.finalVerdict !== Verdict.Spam &&
+        analysis.finalVerdict !== Verdict.Scam)
     ) {
       return;
     }
 
-    this.notifications?.notifyHighRisk(
-      new DetectionResult(
-        analysis.finalScore,
-        analysis.finalVerdict,
-        result.triggeredRules,
-        result.summary
-      )
-    );
+    try {
+      this.notifications?.notifyHighRisk(
+        new DetectionResult(
+          analysis.finalScore,
+          analysis.finalVerdict,
+          result.triggeredRules,
+          result.summary
+        )
+      );
+    } catch {
+      // A completed check result is returned even if notification delivery fails.
+    }
   }
 
   public async reviewReport(report: ScamReport): Promise<AiReviewAdvice> {
@@ -117,7 +123,9 @@ export class ExplanationService {
       return analysis;
     }
 
-    const shouldBlacklist = analysis.finalVerdict === Verdict.SpamScam;
+    const shouldBlacklist =
+      analysis.finalVerdict === Verdict.Spam ||
+      analysis.finalVerdict === Verdict.Scam;
     return new AiCheckAnalysis(
       analysis.explanation,
       analysis.category,
@@ -150,9 +158,15 @@ export class ExplanationService {
     if (score <= this.thresholds.safeMaxScore) {
       return Verdict.Safe;
     }
-    if (score < this.thresholds.scamMinScore) {
+    if (
+      score <= this.thresholds.suspiciousMaxScore ||
+      score < this.thresholds.scamMinScore
+    ) {
       return Verdict.Suspicious;
     }
-    return Verdict.SpamScam;
+    if (score < this.thresholds.scamMinScore + 15) {
+      return Verdict.Spam;
+    }
+    return Verdict.Scam;
   }
 }

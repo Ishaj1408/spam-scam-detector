@@ -51,6 +51,9 @@ describe("AI adapters", () => {
     const analysis = await adapter.analyzeCheck(sampleInput, sampleResult);
 
     expect(httpClient.lastUrl).toContain("gemini-2.0-flash");
+    expect(httpClient.lastUrl).not.toContain("test-key");
+    expect(httpClient.lastUrl).not.toContain("key=");
+    expect(httpClient.lastHeaders["x-goog-api-key"]).toBe("test-key");
     expect(analysis.category).toBe(ScamCategory.FakeKyc);
     expect(analysis.explanation).toContain("bank");
     expect(analysis.aiScoreAdjustment).toBe(10);
@@ -88,7 +91,11 @@ describe("AI adapters", () => {
 
   it("selects Groq when that provider is configured", () => {
     const service = new AiServiceFactory(new StubHttpClient({})).create(
-      AppConfig.load({ AI_PROVIDER: "groq", GROQ_API_KEY: "abc" })
+      AppConfig.load({
+        AI_PROVIDER: "groq",
+        GROQ_API_KEY: "abc",
+        ADMIN_PASSWORD: "Admin1234",
+      })
     );
 
     expect(service).toBeInstanceOf(GroqAdapter);
@@ -101,5 +108,19 @@ describe("AI adapters", () => {
 
     expect(parsed.category).toBe(ScamCategory.FakeKyc);
     expect(parsed.scoreAdjustment).toBe(10);
+  });
+
+  it("rejects an unknown review recommendation", () => {
+    expect(() =>
+      new AiResponseParser().parseReviewAdvice(
+        JSON.stringify({
+          category: "PHISHING",
+          explanation: "Looks risky.",
+          reviewRecommendation: "MAYBE",
+          shouldBlacklist: true,
+          reason: "unclear",
+        })
+      )
+    ).toThrow(AppError);
   });
 });

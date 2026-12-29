@@ -70,21 +70,21 @@ export class DetectorFactory {
         "Lottery or prize language",
         this.config.keywords.lottery,
         this.config.weights.lotteryLanguage,
-        [InputType.Message]
+        [InputType.Email, InputType.Message]
       ),
       new SuspiciousKeywordRule(
         "otp-request",
         "OTP or PIN request",
         this.config.keywords.otp,
         this.config.weights.otpRequest,
-        [InputType.Message]
+        [InputType.Email, InputType.Message]
       ),
       new SuspiciousKeywordRule(
         "impersonation",
         "Bank or courier impersonation",
         this.config.keywords.impersonation,
         this.config.weights.impersonation,
-        [InputType.Message]
+        [InputType.Email, InputType.Message]
       ),
     ];
   }

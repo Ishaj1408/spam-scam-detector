@@ -84,11 +84,11 @@ export class AdminConfigScreens {
   private async changeThresholds(): Promise<void> {
     const current = this.adminConfig.thresholds();
     console.log(
-      `Current thresholds: SAFE <= ${current.safeMaxScore}, SUSPICIOUS <= ${current.suspiciousMaxScore}, SPAM / SCAM >= ${current.scamMinScore}`
+      `Current thresholds: SAFE <= ${current.safeMaxScore}, SUSPICIOUS <= ${current.suspiciousMaxScore}, SPAM >= ${current.scamMinScore}`
     );
     const safeMaxScore = Number((await this.prompt.ask("SAFE max score: ")).trim());
     const suspiciousMaxScore = Number((await this.prompt.ask("SUSPICIOUS max score: ")).trim());
-    const scamMinScore = Number((await this.prompt.ask("SPAM / SCAM min score: ")).trim());
+    const scamMinScore = Number((await this.prompt.ask("SPAM min score: ")).trim());
     this.adminConfig.setThresholds(safeMaxScore, suspiciousMaxScore, scamMinScore);
     console.log("Score thresholds updated.");
   }

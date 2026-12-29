@@ -66,6 +66,20 @@ export class SqliteScamReportRepository implements ScamReportRepository {
     return rows.map((row) => this.toReport(row));
   }
 
+  public listOverduePending(cutoffIso: string, limit: number): ScamReport[] {
+    const rows = this.database
+      .getConnection()
+      .prepare(
+        `SELECT * FROM scam_reports
+         WHERE status = ? AND created_at < ?
+         ORDER BY created_at ASC, id ASC
+         LIMIT ?`
+      )
+      .all(ReportStatus.Pending, cutoffIso, limit) as ScamReportRow[];
+
+    return rows.map((row) => this.toReport(row));
+  }
+
   public save(report: ScamReport): void {
     try {
       this.database
