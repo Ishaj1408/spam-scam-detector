@@ -31,9 +31,13 @@ async function startApplication(): Promise<void> {
     new SqliteSourceListRepository(database),
     sessions
   );
-  const detectionService = new DetectionService(loadRuleConfig(), sourceLists);
-  const emailCheckService = new EmailCheckService(detectionService);
-  const messageCheckService = new MessageCheckService(detectionService);
+  const detectionService = new DetectionService(
+    loadRuleConfig(),
+    sourceLists,
+    sessions
+  );
+  const emailCheckService = new EmailCheckService(detectionService, sessions);
+  const messageCheckService = new MessageCheckService(detectionService, sessions);
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),

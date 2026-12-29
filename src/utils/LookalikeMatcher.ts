@@ -14,14 +14,14 @@ export function findLookalikeMatch(
   const normalizedDomain = domain.toLowerCase();
 
   for (const brand of brands) {
-    if (normalizedDomain.includes(brand)) {
+    if (isExactBrandDomain(normalizedDomain, brand)) {
       continue;
     }
 
     const labels = normalizedDomain.split(".");
     for (const label of labels) {
       for (const part of label.split(/[-_]/)) {
-        if (isCloseToBrand(part, brand)) {
+        if (part === brand || isCloseToBrand(part, brand)) {
           return { part, brand };
         }
       }
@@ -31,14 +31,29 @@ export function findLookalikeMatch(
   return undefined;
 }
 
+function isExactBrandDomain(domain: string, brand: string): boolean {
+  return domain === `${brand}.com` || domain.endsWith(`.${brand}.com`);
+}
+
 function isCloseToBrand(label: string, brand: string): boolean {
   const simplifiedLabel = label.replace(/[^a-z0-9]/g, "");
-  if (simplifiedLabel === brand) {
+  if (simplifiedLabel === "" || simplifiedLabel === brand) {
     return false;
   }
 
-  return levenshteinDistance(simplifiedLabel, brand) > 0 &&
-    levenshteinDistance(simplifiedLabel, brand) <= 2;
+  const distance = levenshteinDistance(simplifiedLabel, brand);
+  return distance > 0 && distance <= maxDistanceForBrand(brand);
+}
+
+function maxDistanceForBrand(brand: string): number {
+  if (brand.length <= 3) {
+    return 0;
+  }
+  if (brand.length === 4) {
+    return 1;
+  }
+
+  return 2;
 }
 
 function levenshteinDistance(left: string, right: string): number {

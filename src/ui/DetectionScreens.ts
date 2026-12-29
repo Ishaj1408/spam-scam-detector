@@ -1,6 +1,11 @@
 import { CheckInput } from "../models/CheckInput";
 import { InputType } from "../models/InputType";
 import { DetectionService } from "../services/DetectionService";
+import {
+  isValidPaymentIdFormat,
+  isValidPhoneFormat,
+  isValidUrlFormat,
+} from "../utils/CheckValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
@@ -49,17 +54,46 @@ export class DetectionScreens {
 
   private async readInput(inputType: InputType): Promise<CheckInput> {
     if (inputType === InputType.Phone) {
-      const phoneNumber = await this.prompt.ask("Enter Number: ");
+      const phoneNumber = await this.readValidValue(
+        "Enter Number: ",
+        isValidPhoneFormat,
+        "Number must contain 10 to 15 digits and may include +, spaces, or hyphens."
+      );
       return new CheckInput(InputType.Phone, "", "", "", [], phoneNumber);
     }
 
     if (inputType === InputType.Url) {
-      const url = await this.prompt.ask("Enter URL: ");
+      const url = await this.readValidValue(
+        "Enter URL: ",
+        isValidUrlFormat,
+        "URL must start with http:// or https:// and include a valid domain."
+      );
       return new CheckInput(InputType.Url, "", "", "", [], "", url);
     }
 
-    const paymentId = await this.prompt.ask("Enter Payment ID: ");
+    const paymentId = await this.readValidValue(
+      "Enter Payment ID: ",
+      isValidPaymentIdFormat,
+      "Payment ID must look like name@bank."
+    );
     return new CheckInput(InputType.PaymentId, "", "", "", [], "", "", paymentId);
+  }
+
+  private async readValidValue(
+    question: string,
+    isValid: (value: string) => boolean,
+    errorMessage: string
+  ): Promise<string> {
+    while (!this.prompt.hasEnded()) {
+      const value = (await this.prompt.ask(question)).trim();
+      if (isValid(value)) {
+        return value;
+      }
+
+      console.log(errorMessage);
+    }
+
+    return "";
   }
 
   private toInputType(choice: string): InputType | undefined {

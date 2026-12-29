@@ -14,8 +14,10 @@ describe("MessageCheckService", () => {
   beforeEach(() => {
     context = new AuthTestContext();
     messageCheckService = new MessageCheckService(
-      new DetectionService(loadRuleConfig(), context.sourceLists)
+      new DetectionService(loadRuleConfig(), context.sourceLists, context.sessions),
+      context.sessions
     );
+    context.authService.login("admin@spamscam.local", "Admin1234");
   });
 
   afterEach(() => {
@@ -30,7 +32,7 @@ describe("MessageCheckService", () => {
     );
 
     expect(result.score).toBe(70);
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Spam);
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toEqual([
       "Urgency language",
       "Lottery or prize language",
@@ -93,7 +95,6 @@ describe("MessageCheckService", () => {
   });
 
   it("flags a blacklisted phone number found in the message", () => {
-    context.authService.login("admin@spamscam.local", "Admin1234");
     context.sourceLists.addEntry(
       ListKind.Blacklist,
       SourceType.Phone,
@@ -108,11 +109,10 @@ describe("MessageCheckService", () => {
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
       "Blacklisted source"
     );
-    expect(result.verdict).toBe(Verdict.SpamScam);
+    expect(result.verdict).toBe(Verdict.Scam);
   });
 
   it("matches a blacklisted phone written with different plus signs and spacing", () => {
-    context.authService.login("admin@spamscam.local", "Admin1234");
     context.sourceLists.addEntry(
       ListKind.Blacklist,
       SourceType.Phone,
@@ -137,5 +137,15 @@ describe("MessageCheckService", () => {
     expect(result.triggeredRules.map((rule) => rule.ruleName)).toContain(
       "Shortened URL detected"
     );
+  });
+
+  it("requires a login before scoring a message", () => {
+    context.authService.logout();
+
+    expect(() =>
+      messageCheckService.check(
+        new MessageCheckRequest("Hi, are we still meeting tomorrow at 10?")
+      )
+    ).toThrow("Your session has expired. Please log in again.");
   });
 });

@@ -44,8 +44,23 @@ export class BlacklistedSourceRule implements IDetectionRule {
 
   private findBlacklistedValue(input: CheckInput): string {
     if (input.inputType === InputType.Email) {
-      return this.match(SourceType.Email, input.sender) ||
+      const senderMatch =
+        this.match(SourceType.Email, input.sender) ||
         this.match(SourceType.Domain, extractEmailDomain(input.sender));
+      if (senderMatch !== "") {
+        return senderMatch;
+      }
+
+      for (const url of extractUrls(`${input.subject} ${input.body}`)) {
+        const urlMatch =
+          this.match(SourceType.Url, url) ||
+          this.match(SourceType.Domain, extractUrlHost(url));
+        if (urlMatch !== "") {
+          return urlMatch;
+        }
+      }
+
+      return "";
     }
     if (input.inputType === InputType.Phone) {
       return this.match(SourceType.Phone, input.phoneNumber);
