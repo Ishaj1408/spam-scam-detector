@@ -64,17 +64,19 @@ export function createConsoleApp(
     }),
     new SqliteAdminSettingsRepository(context.database)
   );
+  runtimeSettings.load();
   const detectionService = new DetectionService(
-    ruleConfig,
+    runtimeSettings.ruleConfig,
     context.sourceLists,
     context.reportCounts,
+    context.sessions,
     notificationService
   );
   const explanationService = new ExplanationService(
     new SwitchingAiService(() => runtimeSettings.currentAiService()),
     context.sessions,
-    ruleConfig.thresholds,
-    ruleConfig.maxAiScoreAdjustment,
+    runtimeSettings.ruleConfig.thresholds,
+    runtimeSettings.ruleConfig.maxAiScoreAdjustment,
     notificationService
   );
   const reportService = new ReportService(
@@ -82,10 +84,11 @@ export function createConsoleApp(
     context.reportCounts,
     context.sourceLists,
     context.sessions,
-    loadRuleConfig().reportDuplicateWindowHours,
+    context.database,
+    runtimeSettings.ruleConfig.reportDuplicateWindowHours,
     () => context.now,
     notificationService,
-    loadRuleConfig().reportCountThreshold,
+    runtimeSettings.ruleConfig.reportCountThreshold,
     context.auditService
   );
   const checkHistoryService = new CheckHistoryService(
@@ -111,11 +114,11 @@ export function createConsoleApp(
     context.sessions,
     context.userManagement,
     context.sourceLists,
-    new EmailCheckService(detectionService),
-    new MessageCheckService(detectionService),
-    new PhoneCheckService(detectionService),
-    new UrlCheckService(detectionService),
-    new PaymentIdCheckService(detectionService),
+    new EmailCheckService(detectionService, context.sessions),
+    new MessageCheckService(detectionService, context.sessions),
+    new PhoneCheckService(detectionService, context.sessions),
+    new UrlCheckService(detectionService, context.sessions),
+    new PaymentIdCheckService(detectionService, context.sessions),
     reportService,
     notificationService,
     explanationService,
@@ -129,10 +132,14 @@ export function createConsoleApp(
       notificationService,
       context.sourceLists,
       analyticsService,
-      loadRuleConfig().pendingReviewDays,
+      runtimeSettings.ruleConfig.pendingReviewDays,
       () => context.now
     ),
     runtimeSettings,
-    new AdminConfigService(runtimeSettings, context.sessions, context.auditService)
+    new AdminConfigService(
+      runtimeSettings,
+      context.sessions,
+      context.auditService
+    )
   );
 }

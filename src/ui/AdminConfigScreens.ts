@@ -70,7 +70,13 @@ export class AdminConfigScreens {
   private async changeWeight(): Promise<void> {
     this.showRules();
     const ruleId = (await this.prompt.ask("Enter rule ID: ")).trim();
-    const weight = Number((await this.prompt.ask("Enter weight (0-100): ")).trim());
+    const weightInput = (await this.prompt.ask("Enter weight (0-100): ")).trim();
+    if (weightInput === "") {
+      console.log("Rule weight is required.");
+      return;
+    }
+
+    const weight = Number(weightInput);
     const updated = this.adminConfig.setRuleWeight(ruleId, weight);
     console.log(`${updated.id} weight is now ${updated.weight}.`);
   }
@@ -78,11 +84,11 @@ export class AdminConfigScreens {
   private async changeThresholds(): Promise<void> {
     const current = this.adminConfig.thresholds();
     console.log(
-      `Current thresholds: SAFE <= ${current.safeMaxScore}, SUSPICIOUS <= ${current.suspiciousMaxScore}, SPAM / SCAM >= ${current.scamMinScore}`
+      `Current thresholds: SAFE <= ${current.safeMaxScore}, SUSPICIOUS <= ${current.suspiciousMaxScore}, SPAM >= ${current.scamMinScore}`
     );
     const safeMaxScore = Number((await this.prompt.ask("SAFE max score: ")).trim());
     const suspiciousMaxScore = Number((await this.prompt.ask("SUSPICIOUS max score: ")).trim());
-    const scamMinScore = Number((await this.prompt.ask("SPAM / SCAM min score: ")).trim());
+    const scamMinScore = Number((await this.prompt.ask("SPAM min score: ")).trim());
     this.adminConfig.setThresholds(safeMaxScore, suspiciousMaxScore, scamMinScore);
     console.log("Score thresholds updated.");
   }

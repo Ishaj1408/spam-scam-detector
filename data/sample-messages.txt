@@ -5,12 +5,12 @@ Sender: billing@company.com
 Subject: Invoice for March
 Body: Your invoice is attached. Reply if you have questions.
 
-SPAM / SCAM email
+SCAM email
 Sender: support@paypa1-secure.com
 Subject: Your account is suspended
 Body: Click http://bit.ly/x9Kd to verify now or lose access.
 
-SPAM / SCAM message
+SPAM message
 You have won a lottery prize. Send your OTP immediately.
 
 SUSPICIOUS URL

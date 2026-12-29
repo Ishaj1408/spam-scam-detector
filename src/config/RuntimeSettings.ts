@@ -3,6 +3,7 @@ import { IAIService } from "../ai/IAIService";
 import { RuleConfig, withEnabledRules } from "../detection/RuleConfig";
 import { AiRuntimeSettings } from "../models/AdminSettings";
 import { AdminSettingsRepository } from "../repositories/AdminSettingsRepository";
+import { parseStoredAiSettings, parseStoredRuleConfig } from "./AdminSettingsValidator";
 import { AppConfig } from "./AppConfig";
 
 const RULE_CONFIG_KEY = "rule_config";
@@ -52,7 +53,11 @@ export class RuntimeSettings {
       return;
     }
 
-    this.applyRuleConfig(withEnabledRules(JSON.parse(stored) as RuleConfig));
+    try {
+      this.applyRuleConfig(withEnabledRules(parseStoredRuleConfig(stored)));
+    } catch {
+      this.saveRuleConfig();
+    }
   }
 
   private loadAiSettings(): void {
@@ -62,11 +67,15 @@ export class RuntimeSettings {
       return;
     }
 
-    const parsed = JSON.parse(stored) as AiRuntimeSettings;
-    this.ai.provider = parsed.provider;
-    this.ai.geminiModel = parsed.geminiModel;
-    this.ai.groqModel = parsed.groqModel;
-    this.ai.timeoutMs = parsed.timeoutMs;
+    try {
+      const parsed = parseStoredAiSettings(stored);
+      this.ai.provider = parsed.provider;
+      this.ai.geminiModel = parsed.geminiModel;
+      this.ai.groqModel = parsed.groqModel;
+      this.ai.timeoutMs = parsed.timeoutMs;
+    } catch {
+      this.saveAiSettings();
+    }
   }
 
   private applyRuleConfig(stored: RuleConfig): void {

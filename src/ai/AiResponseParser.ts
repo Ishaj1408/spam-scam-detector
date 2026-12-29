@@ -29,14 +29,14 @@ export class AiResponseParser {
 
   public parseReviewAdvice(rawText: string): AiReviewAdvice {
     const payload = this.parseObject(rawText);
-    const recommendation = this.readText(payload.reviewRecommendation)
-      .trim()
-      .toUpperCase();
+    const recommendation = this.readReviewRecommendation(
+      payload.reviewRecommendation
+    );
 
     return new AiReviewAdvice(
       parseScamCategory(this.readText(payload.category)),
       this.readRequiredText(payload.explanation, "explanation"),
-      recommendation === "REJECT" ? "REJECT" : "CONFIRM",
+      recommendation,
       payload.shouldBlacklist === true,
       this.readRequiredText(payload.reason, "reason")
     );
@@ -91,6 +91,15 @@ export class AiResponseParser {
 
   private readText(value: unknown): string {
     return typeof value === "string" ? value.trim() : "";
+  }
+
+  private readReviewRecommendation(value: unknown): "CONFIRM" | "REJECT" {
+    const recommendation = this.readText(value).trim().toUpperCase();
+    if (recommendation === "CONFIRM" || recommendation === "REJECT") {
+      return recommendation;
+    }
+
+    throw new AppError("AI provider returned an unknown review recommendation.");
   }
 
   private readAdjustment(value: unknown): number {

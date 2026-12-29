@@ -68,12 +68,22 @@ export class DashboardService {
       .listPendingReports()
       .map((report) => new PendingReviewItem(report, this.isOverdue(report)));
     const today = this.today();
-    const highRiskToday = this.analytics.filterChecks({
-      fromDate: today,
-      toDate: today,
-      verdict: Verdict.SpamScam,
-      category: "",
-    });
+    const highRiskToday = [
+      ...this.analytics.filterChecks({
+        fromDate: today,
+        toDate: today,
+        verdict: Verdict.Spam,
+        category: "",
+      }),
+      ...this.analytics.filterChecks({
+        fromDate: today,
+        toDate: today,
+        verdict: Verdict.Scam,
+        category: "",
+      }),
+    ]
+      .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
+      .slice(0, RECENT_LIMIT);
     const newlyBlacklisted = [...this.sourceLists.listEntries(ListKind.Blacklist)]
       .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
       .slice(0, RECENT_LIMIT);

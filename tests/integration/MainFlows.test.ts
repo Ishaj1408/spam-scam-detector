@@ -18,17 +18,19 @@ describe("Main console flows", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith(
-      "User registered successfully. User ID: USR-1001"
-    );
-    expect(logSpy).toHaveBeenCalledWith("--- USER DASHBOARD ---");
-    expect(logSpy).toHaveBeenCalledWith("Please enter a valid menu option.");
-    expect(logSpy).toHaveBeenCalledWith("Logged out.");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith(
+        "User registered successfully. User ID: USR-1001"
+      );
+      expect(logSpy).toHaveBeenCalledWith("--- USER DASHBOARD ---");
+      expect(logSpy).toHaveBeenCalledWith("Please enter a valid menu option.");
+      expect(logSpy).toHaveBeenCalledWith("Logged out.");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets a user report a number and an admin confirm it onto the blacklist", async () => {
@@ -60,20 +62,22 @@ describe("Main console flows", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith(
-      "Report submitted. Report ID: RPT-1001. Status: PENDING"
-    );
-    expect(logSpy).toHaveBeenCalledWith(
-      "Report RPT-1001 confirmed and added to the blacklist."
-    );
-    expect(logSpy).toHaveBeenCalledWith(
-      "[+70] Blacklisted number (+91 90000 00000)"
-    );
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith(
+        "Report submitted. Report ID: RPT-1001. Status: PENDING"
+      );
+      expect(logSpy).toHaveBeenCalledWith(
+        "Report RPT-1001 confirmed and added to the blacklist."
+      );
+      expect(logSpy).toHaveBeenCalledWith(
+        "[+70] Blacklisted number (+91 90000 00000)"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets an admin review verdict counts after a saved check", async () => {
@@ -95,14 +99,16 @@ describe("Main console flows", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith("--- Analytics ---");
-    expect(logSpy).toHaveBeenCalledWith("--- Verdict counts ---");
-    expect(logSpy).toHaveBeenCalledWith("SPAM / SCAM | 1");
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith("--- Analytics ---");
+      expect(logSpy).toHaveBeenCalledWith("--- Verdict counts ---");
+      expect(logSpy).toHaveBeenCalledWith("SCAM | 1");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 
   it("lets an admin add a whitelist entry from the admin menu", async () => {
@@ -121,13 +127,15 @@ describe("Main console flows", () => {
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await consoleApp.start();
+    try {
+      await consoleApp.start();
 
-    expect(logSpy).toHaveBeenCalledWith(
-      "Added safe@company.com to the whitelist. ID: LST-1001"
-    );
-
-    logSpy.mockRestore();
-    context.close();
+      expect(logSpy).toHaveBeenCalledWith(
+        "Added safe@company.com to the whitelist. ID: LST-1001"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
   });
 });

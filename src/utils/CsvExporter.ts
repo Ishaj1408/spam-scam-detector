@@ -19,8 +19,21 @@ export class CsvExporter {
   }
 
   private escape(value: string): string {
-    if (value.includes(",") || value.includes("\"") || value.includes("\n")) {
-      return `"${value.replace(/"/g, "\"\"")}"`;
+    const neutralized = this.neutralizeFormula(value);
+    if (
+      neutralized.includes(",") ||
+      neutralized.includes("\"") ||
+      neutralized.includes("\n")
+    ) {
+      return `"${neutralized.replace(/"/g, "\"\"")}"`;
+    }
+
+    return neutralized;
+  }
+
+  private neutralizeFormula(value: string): string {
+    if (/^[=+\-@]/.test(value)) {
+      return `'${value}`;
     }
 
     return value;

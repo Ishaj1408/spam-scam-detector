@@ -33,8 +33,8 @@ export class AiPromptBuilder {
       ],
       inputType: input.inputType,
       sender: input.sender,
-      subject: input.subject,
-      body: input.body,
+      subject: this.redactSecrets(input.subject),
+      body: this.redactSecrets(input.body),
       attachmentNames: input.attachmentNames,
       phoneNumber: input.phoneNumber,
       url: input.url,
@@ -60,7 +60,7 @@ export class AiPromptBuilder {
       reportId: report.id,
       sourceType: report.sourceType,
       value: report.value,
-      description: report.description,
+      description: this.redactSecrets(report.description),
       responseShape: {
         category: "PHISHING, LOTTERY, FAKE_KYC, JOB_SCAM, DELIVERY_SCAM, INVESTMENT_SCAM, or OTHERS",
         explanation: "why the source looks risky or weak",
@@ -69,5 +69,17 @@ export class AiPromptBuilder {
         reason: "short advisory reason",
       },
     });
+  }
+
+  private redactSecrets(text: string): string {
+    return text
+      .replace(
+        /\b((?:otp|pin|password|cvv|one[-\s]?time(?:\s+password)?)\b[^0-9]{0,24})\d{4,8}\b/gi,
+        "$1[redacted]"
+      )
+      .replace(
+        /\b\d{4,8}\b(?=[^0-9]{0,24}\b(?:otp|pin|password|cvv|one[-\s]?time(?:\s+password)?)\b)/gi,
+        "[redacted]"
+      );
   }
 }
