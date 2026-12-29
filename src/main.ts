@@ -38,12 +38,13 @@ async function startApplication(): Promise<void> {
   const detectionService = new DetectionService(
     loadRuleConfig(),
     sourceLists,
-    reportCounts
+    reportCounts,
+    sessions
   );
-  const emailCheckService = new EmailCheckService(detectionService);
-  const messageCheckService = new MessageCheckService(detectionService);
-  const phoneCheckService = new PhoneCheckService(detectionService);
-  const urlCheckService = new UrlCheckService(detectionService);
+  const emailCheckService = new EmailCheckService(detectionService, sessions);
+  const messageCheckService = new MessageCheckService(detectionService, sessions);
+  const phoneCheckService = new PhoneCheckService(detectionService, sessions);
+  const urlCheckService = new UrlCheckService(detectionService, sessions);
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),

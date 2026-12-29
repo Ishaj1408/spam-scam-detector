@@ -117,9 +117,19 @@ describe("Detection rules", () => {
     const urlRuleIds = factory.createRules(InputType.Url).map((rule) => rule.id);
 
     expect(emailRuleIds).toEqual(
-      expect.arrayContaining(["lookalike-domain", "attachment-risk", "urgency-language"])
+      expect.arrayContaining([
+        "lookalike-domain",
+        "attachment-risk",
+        "urgency-language",
+        "ip-based-url",
+        "suspicious-tld",
+        "insecure-http",
+        "excessive-subdomains",
+        "lottery-language",
+        "otp-request",
+        "impersonation",
+      ])
     );
-    expect(emailRuleIds).not.toContain("otp-request");
     expect(messageRuleIds).toEqual(
       expect.arrayContaining([
         "lottery-language",
@@ -128,6 +138,7 @@ describe("Detection rules", () => {
         "shortened-url",
         "lookalike-domain",
         "blacklisted-source",
+        "insecure-http",
       ])
     );
     expect(phoneRuleIds).toEqual(

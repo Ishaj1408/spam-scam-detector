@@ -69,11 +69,7 @@ export class ConsoleApp {
         messageCheckScreens,
         phoneCheckScreens,
         urlCheckScreens
-      ),
-      emailCheckScreens,
-      messageCheckScreens,
-      phoneCheckScreens,
-      urlCheckScreens
+      )
     );
 
     let keepRunning = true;

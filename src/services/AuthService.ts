@@ -60,13 +60,17 @@ export class AuthService {
       throw new AppError("Invalid email or password.");
     }
 
-    const user = lookup.getValue();
-    this.assertAccountIsUnlocked(user);
+    const user = this.resetExpiredLock(lookup.getValue());
+    const passwordMatches = this.passwordHasher.verify(password, user.passwordHash);
 
-    if (!this.passwordHasher.verify(password, user.passwordHash)) {
-      this.recordFailedLogin(user);
+    if (!passwordMatches) {
+      if (!user.isLocked(this.clock())) {
+        this.recordFailedLogin(user);
+      }
       throw new AppError("Invalid email or password.");
     }
+
+    this.assertAccountIsUnlocked(user);
 
     const unlockedUser = this.withLoginSuccess(user);
     this.users.update(unlockedUser);
@@ -152,6 +156,25 @@ export class AuthService {
     if (user.isLocked(this.clock())) {
       throw new AppError("Account is locked for 5 minutes after 3 failed login attempts.");
     }
+  }
+
+  private resetExpiredLock(user: UserAccount): UserAccount {
+    if (user.lockedUntil.trim() === "" || user.isLocked(this.clock())) {
+      return user;
+    }
+
+    const resetUser = new UserAccount(
+      user.id,
+      user.name,
+      user.email,
+      user.passwordHash,
+      user.role,
+      0,
+      "",
+      user.createdAt
+    );
+    this.users.update(resetUser);
+    return resetUser;
   }
 
   private recordFailedLogin(user: UserAccount): void {

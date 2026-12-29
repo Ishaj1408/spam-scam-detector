@@ -68,12 +68,23 @@ function hostContainsBrand(domain: string, brand: string): boolean {
 
 function isCloseToBrand(label: string, brand: string): boolean {
   const simplifiedLabel = label.replace(/[^a-z0-9]/g, "");
-  if (simplifiedLabel === brand) {
+  if (simplifiedLabel === "" || simplifiedLabel === brand) {
     return false;
   }
 
-  return levenshteinDistance(simplifiedLabel, brand) > 0 &&
-    levenshteinDistance(simplifiedLabel, brand) <= 2;
+  const distance = levenshteinDistance(simplifiedLabel, brand);
+  return distance > 0 && distance <= maxDistanceForBrand(brand);
+}
+
+function maxDistanceForBrand(brand: string): number {
+  if (brand.length <= 3) {
+    return 0;
+  }
+  if (brand.length === 4) {
+    return 1;
+  }
+
+  return 2;
 }
 
 function levenshteinDistance(left: string, right: string): number {

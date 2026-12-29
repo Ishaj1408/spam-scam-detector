@@ -10,7 +10,11 @@ abstract class UrlRule implements IDetectionRule {
   public abstract readonly id: string;
 
   public appliesTo(inputType: InputType): boolean {
-    return inputType === InputType.Url || inputType === InputType.Message;
+    return (
+      inputType === InputType.Url ||
+      inputType === InputType.Email ||
+      inputType === InputType.Message
+    );
   }
 
   public abstract evaluate(input: CheckInput): LookupResult<RuleHit>;

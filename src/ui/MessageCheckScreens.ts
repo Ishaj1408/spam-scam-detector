@@ -17,8 +17,30 @@ export class MessageCheckScreens {
       return;
     }
 
-    const result = this.messageCheckService.check(new MessageCheckRequest(body));
+    const request = new MessageCheckRequest(body);
+    const result = this.messageCheckService.check(request);
+    this.printExtractedValues(
+      this.messageCheckService.extractLinks(request),
+      this.messageCheckService.extractNumbers(request)
+    );
     this.resultPrinter.print(result);
+  }
+
+  private printExtractedValues(links: string[], numbers: string[]): void {
+    this.printExtractedList("Extracted links:", links);
+    this.printExtractedList("Extracted numbers:", numbers);
+  }
+
+  private printExtractedList(heading: string, values: string[]): void {
+    console.log(heading);
+    if (values.length === 0) {
+      console.log("None");
+      return;
+    }
+
+    for (const value of values) {
+      console.log(value);
+    }
   }
 
   private async readRequiredMessage(): Promise<string> {

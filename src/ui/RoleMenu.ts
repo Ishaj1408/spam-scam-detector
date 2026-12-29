@@ -8,11 +8,7 @@ import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
-import { EmailCheckScreens } from "./EmailCheckScreens";
-import { MessageCheckScreens } from "./MessageCheckScreens";
-import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { SourceListScreens } from "./SourceListScreens";
-import { UrlCheckScreens } from "./UrlCheckScreens";
 
 export class RoleMenu {
   public constructor(
@@ -21,11 +17,7 @@ export class RoleMenu {
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
     private readonly sourceListScreens: SourceListScreens,
-    private readonly detectionScreens: DetectionScreens,
-    private readonly emailCheckScreens: EmailCheckScreens,
-    private readonly messageCheckScreens: MessageCheckScreens,
-    private readonly phoneCheckScreens: PhoneCheckScreens,
-    private readonly urlCheckScreens: UrlCheckScreens
+    private readonly detectionScreens: DetectionScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -121,19 +113,19 @@ export class RoleMenu {
       }
 
       if (user.role !== UserRole.Admin && choice === "1") {
-        await this.emailCheckScreens.checkEmail();
+        await this.detectionScreens.runCheck(InputType.Email);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "2") {
-        await this.messageCheckScreens.checkMessage();
+        await this.detectionScreens.runCheck(InputType.Message);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "3") {
-        await this.phoneCheckScreens.checkNumber();
+        await this.detectionScreens.runCheck(InputType.Phone);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "4") {
-        await this.urlCheckScreens.checkUrl();
+        await this.detectionScreens.runCheck(InputType.Url);
         return true;
       }
       if (user.role !== UserRole.Admin && choice === "5") {
