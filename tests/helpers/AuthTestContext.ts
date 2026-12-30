@@ -1,9 +1,11 @@
 import { AppConfig } from "../../src/config/AppConfig";
 import { SchemaInitializer } from "../../src/repositories/SchemaInitializer";
 import { SqliteDatabase } from "../../src/repositories/SqliteDatabase";
+import { SqliteSourceListRepository } from "../../src/repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "../../src/repositories/SqliteUserRepository";
 import { AuthService } from "../../src/services/AuthService";
 import { SessionService } from "../../src/services/SessionService";
+import { SourceListService } from "../../src/services/SourceListService";
 import { UserManagementService } from "../../src/services/UserManagementService";
 import { PasswordHasher } from "../../src/utils/PasswordHasher";
 
@@ -13,6 +15,7 @@ export class AuthTestContext {
   public readonly sessions: SessionService;
   public readonly authService: AuthService;
   public readonly userManagement: UserManagementService;
+  public readonly sourceLists: SourceListService;
   public now: Date;
 
   public constructor() {
@@ -35,6 +38,11 @@ export class AuthTestContext {
       () => this.now
     );
     this.userManagement = new UserManagementService(this.users, this.sessions);
+    this.sourceLists = new SourceListService(
+      new SqliteSourceListRepository(this.database),
+      this.sessions,
+      () => this.now
+    );
     this.authService.ensureDefaultAdmin();
   }
 

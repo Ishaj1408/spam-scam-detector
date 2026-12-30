@@ -1,11 +1,13 @@
 import { AuthService } from "../services/AuthService";
 import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
+import { SourceListService } from "../services/SourceListService";
 import { SchemaInitializer } from "../repositories/SchemaInitializer";
 import { SqliteDatabase } from "../repositories/SqliteDatabase";
 import { AuthScreens } from "./AuthScreens";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { RoleMenu } from "./RoleMenu";
+import { SourceListScreens } from "./SourceListScreens";
 
 export class ConsoleApp {
   public constructor(
@@ -13,7 +15,8 @@ export class ConsoleApp {
     private readonly prompt: ConsolePrompt,
     private readonly authService: AuthService,
     private readonly sessions: SessionService,
-    private readonly userManagement: UserManagementService
+    private readonly userManagement: UserManagementService,
+    private readonly sourceLists: SourceListService
   ) {}
 
   public async start(): Promise<void> {
@@ -26,7 +29,8 @@ export class ConsoleApp {
       this.prompt,
       this.authService,
       this.sessions,
-      this.userManagement
+      this.userManagement,
+      new SourceListScreens(this.prompt, this.sourceLists)
     );
 
     let keepRunning = true;

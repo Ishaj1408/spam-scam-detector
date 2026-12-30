@@ -1,9 +1,11 @@
 import { AppConfig } from "./config/AppConfig";
 import { AppError } from "./errors/AppError";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
+import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AuthService } from "./services/AuthService";
 import { SessionService } from "./services/SessionService";
+import { SourceListService } from "./services/SourceListService";
 import { UserManagementService } from "./services/UserManagementService";
 import { ConsoleApp } from "./ui/ConsoleApp";
 import { ReadlinePrompt } from "./ui/ConsolePrompt";
@@ -21,12 +23,17 @@ async function startApplication(): Promise<void> {
     config
   );
   const userManagement = new UserManagementService(users, sessions);
+  const sourceLists = new SourceListService(
+    new SqliteSourceListRepository(database),
+    sessions
+  );
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
     authService,
     sessions,
-    userManagement
+    userManagement,
+    sourceLists
   );
 
   await consoleApp.start();

@@ -24,7 +24,8 @@ describe("ConsoleApp", () => {
       new ScriptedPrompt(["3"]),
       context.authService,
       context.sessions,
-      context.userManagement
+      context.userManagement,
+      context.sourceLists
     );
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
 

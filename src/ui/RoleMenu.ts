@@ -4,14 +4,17 @@ import { parseUserRole, UserRole } from "../models/UserRole";
 import { AuthService } from "../services/AuthService";
 import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
+import { ListKind } from "../models/ListKind";
 import { ConsolePrompt } from "./ConsolePrompt";
+import { SourceListScreens } from "./SourceListScreens";
 
 export class RoleMenu {
   public constructor(
     private readonly prompt: ConsolePrompt,
     private readonly authService: AuthService,
     private readonly sessions: SessionService,
-    private readonly userManagement: UserManagementService
+    private readonly userManagement: UserManagementService,
+    private readonly sourceListScreens: SourceListScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -44,12 +47,18 @@ export class RoleMenu {
 
     if (role === UserRole.Admin) {
       console.log("1. Manage Users");
+      console.log("2. Manage Blacklist");
+      console.log("3. Manage Whitelist");
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
       console.log("3. Check Number");
       console.log("4. Check URL");
       console.log("5. Check Payment ID");
+      if (role === UserRole.Analyst) {
+        console.log("6. Add to Blacklist");
+        console.log("7. View Blacklist");
+      }
     }
 
     console.log("8. View Profile");
@@ -71,6 +80,26 @@ export class RoleMenu {
 
       if (user.role === UserRole.Admin && choice === "1") {
         await this.manageUsers();
+        return true;
+      }
+
+      if (user.role === UserRole.Admin && choice === "2") {
+        await this.sourceListScreens.manageList(ListKind.Blacklist);
+        return true;
+      }
+
+      if (user.role === UserRole.Admin && choice === "3") {
+        await this.sourceListScreens.manageList(ListKind.Whitelist);
+        return true;
+      }
+
+      if (user.role === UserRole.Analyst && choice === "6") {
+        await this.sourceListScreens.addBlacklistEntry();
+        return true;
+      }
+
+      if (user.role === UserRole.Analyst && choice === "7") {
+        this.sourceListScreens.viewBlacklist();
         return true;
       }
 
