@@ -15,6 +15,7 @@ import {
   extractUrlHost,
   hostAndParentDomains,
 } from "../utils/TextExtractors";
+import { NotificationService } from "./NotificationService";
 import { SessionService } from "./SessionService";
 
 export class DetectionService {
@@ -24,14 +25,24 @@ export class DetectionService {
     private readonly config: RuleConfig,
     private readonly sourceLookup: SourceLookup,
     reportCounts: ReportCountLookup,
-    private readonly sessions: SessionService
+    private readonly sessions: SessionService,
+    private readonly notifications?: NotificationService
   ) {
     this.factory = new DetectorFactory(config, sourceLookup, reportCounts);
   }
 
   public detect(input: CheckInput): DetectionResult {
     this.sessions.requireUser();
+    const result = this.score(input);
+    try {
+      this.notifications?.notifyHighRisk(result);
+    } catch {
+      // A completed check result is returned even if notification delivery fails.
+    }
+    return result;
+  }
 
+  private score(input: CheckInput): DetectionResult {
     if (this.isBlacklisted(input)) {
       return this.evaluateRules(input);
     }

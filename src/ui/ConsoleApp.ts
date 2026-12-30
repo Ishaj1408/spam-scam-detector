@@ -4,6 +4,7 @@ import { AuthService } from "../services/AuthService";
 import { DetectionService } from "../services/DetectionService";
 import { EmailCheckService } from "../services/EmailCheckService";
 import { MessageCheckService } from "../services/MessageCheckService";
+import { NotificationService } from "../services/NotificationService";
 import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
 import { ReportService } from "../services/ReportService";
@@ -37,7 +38,8 @@ export class ConsoleApp {
     private readonly phoneCheckService: PhoneCheckService,
     private readonly urlCheckService: UrlCheckService,
     private readonly paymentIdCheckService: PaymentIdCheckService,
-    private readonly reportService: ReportService
+    private readonly reportService: ReportService,
+    private readonly notificationService: NotificationService
   ) {}
 
   public async start(): Promise<void> {
@@ -95,6 +97,7 @@ export class ConsoleApp {
       if (choice === "1") {
         const user = await authScreens.login();
         if (user) {
+          this.notificationService.showUnreadForCurrentUser();
           await roleMenu.show(user);
         }
         continue;

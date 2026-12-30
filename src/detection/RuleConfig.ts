@@ -50,6 +50,7 @@ export interface RuleConfig {
   reportBurstThreshold: number;
   reportWindowHours: number;
   reportDuplicateWindowHours: number;
+  pendingReviewDays: number;
   allowedCountryCodes: string[];
   premiumPhonePrefixes: string[];
 }
@@ -114,6 +115,7 @@ function validateRuleConfig(config: RuleConfig): RuleConfig {
     config.reportDuplicateWindowHours,
     "reportDuplicateWindowHours"
   );
+  assertNonNegativeInteger(config.pendingReviewDays, "pendingReviewDays");
   assertStringList(config.allowedCountryCodes, "allowedCountryCodes");
   assertStringList(config.premiumPhonePrefixes, "premiumPhonePrefixes");
 

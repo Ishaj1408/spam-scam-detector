@@ -6,6 +6,9 @@ import { EmailCheckService } from "../../src/services/EmailCheckService";
 import { MessageCheckService } from "../../src/services/MessageCheckService";
 import { PaymentIdCheckService } from "../../src/services/PaymentIdCheckService";
 import { PhoneCheckService } from "../../src/services/PhoneCheckService";
+import { AlertPublisher } from "../../src/notifications/AlertPublisher";
+import { ConsoleAlertService } from "../../src/notifications/ConsoleAlertService";
+import { NotificationService } from "../../src/services/NotificationService";
 import { ReportService } from "../../src/services/ReportService";
 import { UrlCheckService } from "../../src/services/UrlCheckService";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
@@ -30,11 +33,21 @@ function createConsoleApp(
   context: AuthTestContext,
   answers: string[]
 ): ConsoleApp {
+  const notificationService = new NotificationService(
+    new AlertPublisher([new ConsoleAlertService(context.notifications)]),
+    context.notifications,
+    context.users,
+    context.scamReports,
+    context.sessions,
+    loadRuleConfig().pendingReviewDays,
+    () => context.now
+  );
   const detectionService = new DetectionService(
     loadRuleConfig(),
     context.sourceLists,
     context.reportCounts,
-    context.sessions
+    context.sessions,
+    notificationService
   );
 
   return new ConsoleApp(
@@ -57,8 +70,11 @@ function createConsoleApp(
       context.sessions,
       context.database,
       loadRuleConfig().reportDuplicateWindowHours,
-      () => context.now
-    )
+      () => context.now,
+      notificationService,
+      loadRuleConfig().reportCountThreshold
+    ),
+    notificationService
   );
 }
 
@@ -335,6 +351,42 @@ describe("ConsoleApp", () => {
       );
       expect(logSpy).toHaveBeenCalledWith(
         "Report submitted. Report ID: RPT-1001. Status: PENDING"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
+  });
+
+  it("shows unread high-risk notifications after login", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "1",
+      "support@paypa1-secure.com",
+      "Your account is suspended",
+      "Click http://bit.ly/x9Kd to verify now or lose access.",
+      "",
+      "9",
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await consoleApp.start();
+
+      expect(logSpy).toHaveBeenCalledWith("--- Unread Notifications ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        "HIGH_RISK | CHECK | High-risk detection needs attention."
       );
     } finally {
       logSpy.mockRestore();

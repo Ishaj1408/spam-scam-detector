@@ -279,6 +279,10 @@ class FailingUpdateReportRepository implements ScamReportRepository {
     return this.inner.listByStatus(status);
   }
 
+  public listOverduePending(cutoffIso: string, limit: number): ScamReport[] {
+    return this.inner.listOverduePending(cutoffIso, limit);
+  }
+
   public save(report: ScamReport): void {
     this.inner.save(report);
   }
