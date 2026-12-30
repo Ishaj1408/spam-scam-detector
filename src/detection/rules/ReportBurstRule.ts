@@ -17,16 +17,21 @@ export class ReportBurstRule implements IDetectionRule {
   ) {}
 
   public appliesTo(inputType: InputType): boolean {
-    return inputType === InputType.Phone;
+    return inputType === InputType.Phone || inputType === InputType.PaymentId;
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
+    const source = this.sourceOf(input);
+    if (!source) {
+      return LookupResult.miss();
+    }
+
     const windowStart = new Date(
       this.clock().getTime() - this.config.reportWindowHours * 60 * 60 * 1000
     );
     const recentCount = this.reportCounts.countRecentReports(
-      SourceType.Phone,
-      input.phoneNumber,
+      source.sourceType,
+      source.value,
       windowStart.toISOString()
     );
     if (recentCount <= this.config.reportBurstThreshold) {
@@ -41,5 +46,18 @@ export class ReportBurstRule implements IDetectionRule {
         `${recentCount} reports`
       )
     );
+  }
+
+  private sourceOf(
+    input: CheckInput
+  ): { sourceType: SourceType; value: string } | undefined {
+    if (input.inputType === InputType.Phone) {
+      return { sourceType: SourceType.Phone, value: input.phoneNumber };
+    }
+    if (input.inputType === InputType.PaymentId) {
+      return { sourceType: SourceType.PaymentId, value: input.paymentId };
+    }
+
+    return undefined;
   }
 }

@@ -4,6 +4,7 @@ import { AuthService } from "../services/AuthService";
 import { DetectionService } from "../services/DetectionService";
 import { EmailCheckService } from "../services/EmailCheckService";
 import { MessageCheckService } from "../services/MessageCheckService";
+import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { SessionService } from "../services/SessionService";
@@ -14,6 +15,7 @@ import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
+import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
@@ -31,7 +33,8 @@ export class ConsoleApp {
     private readonly emailCheckService: EmailCheckService,
     private readonly messageCheckService: MessageCheckService,
     private readonly phoneCheckService: PhoneCheckService,
-    private readonly urlCheckService: UrlCheckService
+    private readonly urlCheckService: UrlCheckService,
+    private readonly paymentIdCheckService: PaymentIdCheckService
   ) {}
 
   public async start(): Promise<void> {
@@ -56,6 +59,10 @@ export class ConsoleApp {
       this.prompt,
       this.urlCheckService
     );
+    const paymentIdCheckScreens = new PaymentIdCheckScreens(
+      this.prompt,
+      this.paymentIdCheckService
+    );
     const roleMenu = new RoleMenu(
       this.prompt,
       this.authService,
@@ -64,11 +71,11 @@ export class ConsoleApp {
       new SourceListScreens(this.prompt, this.sourceLists),
       new DetectionScreens(
         this.prompt,
-        this.detectionService,
         emailCheckScreens,
         messageCheckScreens,
         phoneCheckScreens,
-        urlCheckScreens
+        urlCheckScreens,
+        paymentIdCheckScreens
       )
     );
 

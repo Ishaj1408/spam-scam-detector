@@ -9,6 +9,7 @@ import { AuthService } from "./services/AuthService";
 import { DetectionService } from "./services/DetectionService";
 import { EmailCheckService } from "./services/EmailCheckService";
 import { MessageCheckService } from "./services/MessageCheckService";
+import { PaymentIdCheckService } from "./services/PaymentIdCheckService";
 import { PhoneCheckService } from "./services/PhoneCheckService";
 import { UrlCheckService } from "./services/UrlCheckService";
 import { SessionService } from "./services/SessionService";
@@ -45,6 +46,10 @@ async function startApplication(): Promise<void> {
   const messageCheckService = new MessageCheckService(detectionService, sessions);
   const phoneCheckService = new PhoneCheckService(detectionService, sessions);
   const urlCheckService = new UrlCheckService(detectionService, sessions);
+  const paymentIdCheckService = new PaymentIdCheckService(
+    detectionService,
+    sessions
+  );
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
@@ -56,7 +61,8 @@ async function startApplication(): Promise<void> {
     emailCheckService,
     messageCheckService,
     phoneCheckService,
-    urlCheckService
+    urlCheckService,
+    paymentIdCheckService
   );
 
   await consoleApp.start();

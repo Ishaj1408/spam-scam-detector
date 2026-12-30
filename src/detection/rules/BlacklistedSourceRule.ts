@@ -111,6 +111,9 @@ export class BlacklistedSourceRule implements IDetectionRule {
     if (input.inputType === InputType.Url) {
       return "Blacklisted URL";
     }
+    if (input.inputType === InputType.PaymentId) {
+      return "Blacklisted payment ID";
+    }
 
     return "Blacklisted source";
   }

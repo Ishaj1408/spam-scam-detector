@@ -1,23 +1,19 @@
-import { CheckInput } from "../models/CheckInput";
 import { InputType } from "../models/InputType";
-import { DetectionService } from "../services/DetectionService";
-import { isValidPaymentIdFormat } from "../utils/CheckValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
+import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
-import { ResultPrinter } from "./ResultPrinter";
 import { UrlCheckScreens } from "./UrlCheckScreens";
 
 export class DetectionScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
-    private readonly detectionService: DetectionService,
     private readonly emailCheckScreens: EmailCheckScreens,
     private readonly messageCheckScreens: MessageCheckScreens,
     private readonly phoneCheckScreens: PhoneCheckScreens,
     private readonly urlCheckScreens: UrlCheckScreens,
-    private readonly resultPrinter: ResultPrinter = new ResultPrinter()
+    private readonly paymentIdCheckScreens: PaymentIdCheckScreens
   ) {}
 
   public async runCheck(inputType: InputType): Promise<void> {
@@ -41,9 +37,7 @@ export class DetectionScreens {
       return;
     }
 
-    const input = await this.readPaymentId();
-    const result = this.detectionService.detect(input);
-    this.resultPrinter.print(result);
+    await this.paymentIdCheckScreens.checkPaymentId();
   }
 
   public async runSelectedCheck(): Promise<void> {
@@ -60,32 +54,6 @@ export class DetectionScreens {
     }
 
     await this.runCheck(inputType);
-  }
-
-  private async readPaymentId(): Promise<CheckInput> {
-    const paymentId = await this.readValidValue(
-      "Enter Payment ID: ",
-      isValidPaymentIdFormat,
-      "Payment ID must look like name@bank."
-    );
-    return new CheckInput(InputType.PaymentId, "", "", "", [], "", "", paymentId);
-  }
-
-  private async readValidValue(
-    question: string,
-    isValid: (value: string) => boolean,
-    errorMessage: string
-  ): Promise<string> {
-    while (!this.prompt.hasEnded()) {
-      const value = (await this.prompt.ask(question)).trim();
-      if (isValid(value)) {
-        return value;
-      }
-
-      console.log(errorMessage);
-    }
-
-    return "";
   }
 
   private toInputType(choice: string): InputType | undefined {
