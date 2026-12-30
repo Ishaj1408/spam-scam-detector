@@ -9,6 +9,7 @@ import { SourceMatchStatus } from "../../models/SourceMatchStatus";
 import { SourceType } from "../../models/SourceType";
 import {
   extractEmailDomain,
+  extractPhoneNumbers,
   extractUrlHost,
   extractUrls,
 } from "../../utils/TextExtractors";
@@ -70,6 +71,32 @@ export class BlacklistedSourceRule implements IDetectionRule {
     if (input.inputType === InputType.PaymentId) {
       return this.match(SourceType.PaymentId, input.paymentId);
     }
+    if (input.inputType === InputType.Message) {
+      return this.findBlacklistedMessageSource(input.body);
+    }
+    return "";
+  }
+
+  private findBlacklistedMessageSource(body: string): string {
+    for (const phoneNumber of extractPhoneNumbers(body)) {
+      const phoneMatch = this.match(SourceType.Phone, phoneNumber);
+      if (phoneMatch !== "") {
+        return phoneMatch;
+      }
+    }
+
+    for (const url of extractUrls(body)) {
+      const urlMatch = this.match(SourceType.Url, url);
+      if (urlMatch !== "") {
+        return urlMatch;
+      }
+
+      const domainMatch = this.match(SourceType.Domain, extractUrlHost(url));
+      if (domainMatch !== "") {
+        return domainMatch;
+      }
+    }
+
     return "";
   }
 

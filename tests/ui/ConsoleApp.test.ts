@@ -1,6 +1,7 @@
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
 import { DetectionService } from "../../src/services/DetectionService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
+import { MessageCheckService } from "../../src/services/MessageCheckService";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
 import { ConsolePrompt } from "../../src/ui/ConsolePrompt";
 import { AuthTestContext } from "../helpers/AuthTestContext";
@@ -37,7 +38,8 @@ function createConsoleApp(
     context.userManagement,
     context.sourceLists,
     detectionService,
-    new EmailCheckService(detectionService, context.sessions)
+    new EmailCheckService(detectionService, context.sessions),
+    new MessageCheckService(detectionService, context.sessions)
   );
 }
 
@@ -127,6 +129,42 @@ describe("ConsoleApp", () => {
       expect(logSpy).toHaveBeenCalledWith("http://bit.ly/x9Kd");
       expect(logSpy).toHaveBeenCalledWith("Risk Score : 98 / 100");
       expect(logSpy).toHaveBeenCalledWith("Verdict    : SCAM");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
+  });
+
+  it("lets a user check a message from the user menu", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "2",
+      "",
+      "You have won a lottery prize. Send your OTP immediately.",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await consoleApp.start();
+
+      expect(logSpy).toHaveBeenCalledWith("2. Check Message");
+      expect(logSpy).toHaveBeenCalledWith("--- Check Message ---");
+      expect(logSpy).toHaveBeenCalledWith("Message text is required.");
+      expect(logSpy).toHaveBeenCalledWith("Extracted links:");
+      expect(logSpy).toHaveBeenCalledWith("Extracted numbers:");
+      expect(logSpy).toHaveBeenCalledWith("None");
+      expect(logSpy).toHaveBeenCalledWith("Risk Score : 70 / 100");
+      expect(logSpy).toHaveBeenCalledWith("Verdict    : SPAM");
+      expect(logSpy).toHaveBeenCalledWith("[+20] Lottery or prize language");
+      expect(logSpy).toHaveBeenCalledWith("[+30] OTP or PIN request");
     } finally {
       logSpy.mockRestore();
       context.close();

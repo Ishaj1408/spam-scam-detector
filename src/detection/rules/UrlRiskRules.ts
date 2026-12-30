@@ -4,23 +4,23 @@ import { CheckInput } from "../../models/CheckInput";
 import { InputType } from "../../models/InputType";
 import { LookupResult } from "../../models/LookupResult";
 import { RuleHit } from "../../models/RuleHit";
-import { extractUrlHost, extractUrls } from "../../utils/TextExtractors";
+import { extractUrlHost, urlsFromInput } from "../../utils/TextExtractors";
 
 abstract class UrlRule implements IDetectionRule {
   public abstract readonly id: string;
 
   public appliesTo(inputType: InputType): boolean {
-    return inputType === InputType.Url || inputType === InputType.Email;
+    return (
+      inputType === InputType.Url ||
+      inputType === InputType.Email ||
+      inputType === InputType.Message
+    );
   }
 
   public abstract evaluate(input: CheckInput): LookupResult<RuleHit>;
 
   protected urlsOf(input: CheckInput): string[] {
-    if (input.inputType === InputType.Url) {
-      return input.url.trim() === "" ? [] : [input.url];
-    }
-
-    return extractUrls(`${input.subject} ${input.body}`);
+    return urlsFromInput(input);
   }
 
   protected hostOf(url: string): string {
