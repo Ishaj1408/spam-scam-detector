@@ -6,6 +6,7 @@ import { EmailCheckService } from "../../src/services/EmailCheckService";
 import { MessageCheckService } from "../../src/services/MessageCheckService";
 import { PaymentIdCheckService } from "../../src/services/PaymentIdCheckService";
 import { PhoneCheckService } from "../../src/services/PhoneCheckService";
+import { ReportService } from "../../src/services/ReportService";
 import { UrlCheckService } from "../../src/services/UrlCheckService";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
 import { ConsolePrompt } from "../../src/ui/ConsolePrompt";
@@ -48,7 +49,16 @@ function createConsoleApp(
     new MessageCheckService(detectionService, context.sessions),
     new PhoneCheckService(detectionService, context.sessions),
     new UrlCheckService(detectionService, context.sessions),
-    new PaymentIdCheckService(detectionService, context.sessions)
+    new PaymentIdCheckService(detectionService, context.sessions),
+    new ReportService(
+      context.scamReports,
+      context.reportCounts,
+      context.sourceLists,
+      context.sessions,
+      context.database,
+      loadRuleConfig().reportDuplicateWindowHours,
+      () => context.now
+    )
   );
 }
 
@@ -288,6 +298,43 @@ describe("ConsoleApp", () => {
       expect(logSpy).toHaveBeenCalledWith("Verdict    : SAFE");
       expect(logSpy).toHaveBeenCalledWith(
         "[+25] Suspicious payment ID pattern (refund.support@upi)"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
+  });
+
+  it("lets a user submit a scam report from the user menu", async () => {
+    const context = new AuthTestContext();
+    context.authService.register("Meenakshi", "meenakshi@test.com", "Password1");
+    context.authService.logout();
+
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "meenakshi@test.com",
+      "Password1",
+      "6",
+      "1",
+      "PHONE",
+      "12345",
+      "+91 90000 00000",
+      "Asked for OTP",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await consoleApp.start();
+
+      expect(logSpy).toHaveBeenCalledWith("6. Reports");
+      expect(logSpy).toHaveBeenCalledWith("--- Report Scam ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        "Report value does not match the selected type."
+      );
+      expect(logSpy).toHaveBeenCalledWith(
+        "Report submitted. Report ID: RPT-1001. Status: PENDING"
       );
     } finally {
       logSpy.mockRestore();

@@ -49,6 +49,7 @@ export interface RuleConfig {
   reportCountThreshold: number;
   reportBurstThreshold: number;
   reportWindowHours: number;
+  reportDuplicateWindowHours: number;
   allowedCountryCodes: string[];
   premiumPhonePrefixes: string[];
 }
@@ -109,6 +110,10 @@ function validateRuleConfig(config: RuleConfig): RuleConfig {
   assertNonNegativeInteger(config.reportCountThreshold, "reportCountThreshold");
   assertNonNegativeInteger(config.reportBurstThreshold, "reportBurstThreshold");
   assertNonNegativeInteger(config.reportWindowHours, "reportWindowHours");
+  assertNonNegativeInteger(
+    config.reportDuplicateWindowHours,
+    "reportDuplicateWindowHours"
+  );
   assertStringList(config.allowedCountryCodes, "allowedCountryCodes");
   assertStringList(config.premiumPhonePrefixes, "premiumPhonePrefixes");
 

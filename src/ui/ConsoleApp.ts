@@ -6,6 +6,7 @@ import { EmailCheckService } from "../services/EmailCheckService";
 import { MessageCheckService } from "../services/MessageCheckService";
 import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
+import { ReportService } from "../services/ReportService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { SessionService } from "../services/SessionService";
 import { SourceListService } from "../services/SourceListService";
@@ -17,6 +18,7 @@ import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
+import { ReportScreens } from "./ReportScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
 import { UrlCheckScreens } from "./UrlCheckScreens";
@@ -34,7 +36,8 @@ export class ConsoleApp {
     private readonly messageCheckService: MessageCheckService,
     private readonly phoneCheckService: PhoneCheckService,
     private readonly urlCheckService: UrlCheckService,
-    private readonly paymentIdCheckService: PaymentIdCheckService
+    private readonly paymentIdCheckService: PaymentIdCheckService,
+    private readonly reportService: ReportService
   ) {}
 
   public async start(): Promise<void> {
@@ -76,7 +79,8 @@ export class ConsoleApp {
         phoneCheckScreens,
         urlCheckScreens,
         paymentIdCheckScreens
-      )
+      ),
+      new ReportScreens(this.prompt, this.reportService)
     );
 
     let keepRunning = true;

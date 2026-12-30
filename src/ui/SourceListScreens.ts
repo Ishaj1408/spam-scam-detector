@@ -38,6 +38,21 @@ export class SourceListScreens {
     this.printEntries(ListKind.Blacklist);
   }
 
+  public async manageAnalystBlacklist(): Promise<void> {
+    this.viewBlacklist();
+    console.log("1. Add entry");
+    console.log("2. Back");
+
+    const choice = (await this.prompt.ask("Enter your choice: ")).trim();
+    if (choice === "1") {
+      await this.addBlacklistEntry();
+      return;
+    }
+    if (choice !== "2") {
+      console.log("Please enter 1 or 2.");
+    }
+  }
+
   private printEntries(listKind: ListKind): void {
     const entries = this.sourceLists.listEntries(listKind);
     console.log(`--- ${listKind} ---`);

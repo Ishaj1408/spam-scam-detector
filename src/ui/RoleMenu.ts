@@ -8,6 +8,7 @@ import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { DetectionScreens } from "./DetectionScreens";
+import { ReportScreens } from "./ReportScreens";
 import { SourceListScreens } from "./SourceListScreens";
 
 export class RoleMenu {
@@ -17,7 +18,8 @@ export class RoleMenu {
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
     private readonly sourceListScreens: SourceListScreens,
-    private readonly detectionScreens: DetectionScreens
+    private readonly detectionScreens: DetectionScreens,
+    private readonly reportScreens: ReportScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -53,15 +55,16 @@ export class RoleMenu {
       console.log("2. Manage Blacklist");
       console.log("3. Manage Whitelist");
       console.log("4. Run Detection");
+      console.log("5. Review Reports");
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
       console.log("3. Check Number");
       console.log("4. Check URL");
       console.log("5. Check Payment ID");
+      console.log("6. Reports");
       if (role === UserRole.Analyst) {
-        console.log("6. Add to Blacklist");
-        console.log("7. View Blacklist");
+        console.log("7. Blacklist");
       }
     }
 
@@ -97,18 +100,23 @@ export class RoleMenu {
         return true;
       }
 
-      if (user.role === UserRole.Analyst && choice === "6") {
-        await this.sourceListScreens.addBlacklistEntry();
+      if (user.role === UserRole.Admin && choice === "4") {
+        await this.detectionScreens.runSelectedCheck();
+        return true;
+      }
+
+      if (user.role === UserRole.Admin && choice === "5") {
+        await this.reportScreens.reviewPendingReports();
         return true;
       }
 
       if (user.role === UserRole.Analyst && choice === "7") {
-        this.sourceListScreens.viewBlacklist();
+        await this.sourceListScreens.manageAnalystBlacklist();
         return true;
       }
 
-      if (user.role === UserRole.Admin && choice === "4") {
-        await this.detectionScreens.runSelectedCheck();
+      if (user.role !== UserRole.Admin && choice === "6") {
+        await this.reportScreens.open(user.role);
         return true;
       }
 

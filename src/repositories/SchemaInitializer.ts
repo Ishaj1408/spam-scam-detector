@@ -44,6 +44,18 @@ export class SchemaInitializer {
         reported_by TEXT NOT NULL,
         created_at TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS scam_reports (
+        id TEXT PRIMARY KEY,
+        source_type TEXT NOT NULL,
+        value TEXT NOT NULL,
+        description TEXT NOT NULL,
+        reported_by TEXT NOT NULL,
+        status TEXT NOT NULL,
+        reviewed_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        reviewed_at TEXT NOT NULL
+      );
     `);
 
     this.database
@@ -67,6 +79,14 @@ export class SchemaInitializer {
       .prepare(
         `INSERT OR IGNORE INTO id_counters (name, next_value)
          VALUES ('source_list', 1001)`
+      )
+      .run();
+
+    this.database
+      .getConnection()
+      .prepare(
+        `INSERT OR IGNORE INTO id_counters (name, next_value)
+         VALUES ('scam_report', 1001)`
       )
       .run();
   }
