@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is blacklist and whitelist management.
+This repository is built one feature at a time. The current branch is the rule engine: weighted scoring, verdicts, and explainable triggered rules.
 
 ## Requirements
 
@@ -22,6 +22,8 @@ API keys stay in `.env` and are never hard-coded.
 
 On first start, the app creates a default admin from `.env`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first run. Keep the real password in `.env` only.
 
+Rule weights, thresholds, and keywords live in `config/detection-rules.json`.
+
 ## Run
 
 ```bash
@@ -40,7 +42,14 @@ Main menu:
 2. Sign Up
 3. Exit
 
-Admin can manage users, the blacklist, and the whitelist. Analysts can add and view blacklist entries.
+After login, users and analysts can run checks. The rule engine prints a score, verdict, and triggered rules.
+
+| Score | Verdict |
+| --- | --- |
+| 0 to 29 | SAFE |
+| 30 to 69 | SUSPICIOUS |
+| 70 to 84 | SPAM |
+| 85 to 100 | SCAM |
 
 ## Test
 
@@ -66,4 +75,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Blacklist and whitelist management is complete. The next feature is the rule engine.
+The rule engine is complete. The next feature is Check Email.

@@ -1,11 +1,13 @@
 import { AppError } from "../errors/AppError";
+import { InputType } from "../models/InputType";
+import { ListKind } from "../models/ListKind";
 import { UserProfile } from "../models/UserAccount";
 import { parseUserRole, UserRole } from "../models/UserRole";
 import { AuthService } from "../services/AuthService";
 import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
-import { ListKind } from "../models/ListKind";
 import { ConsolePrompt } from "./ConsolePrompt";
+import { DetectionScreens } from "./DetectionScreens";
 import { SourceListScreens } from "./SourceListScreens";
 
 export class RoleMenu {
@@ -14,7 +16,8 @@ export class RoleMenu {
     private readonly authService: AuthService,
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
-    private readonly sourceListScreens: SourceListScreens
+    private readonly sourceListScreens: SourceListScreens,
+    private readonly detectionScreens: DetectionScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -49,6 +52,7 @@ export class RoleMenu {
       console.log("1. Manage Users");
       console.log("2. Manage Blacklist");
       console.log("3. Manage Whitelist");
+      console.log("4. Run Detection");
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
@@ -103,8 +107,29 @@ export class RoleMenu {
         return true;
       }
 
-      if (user.role !== UserRole.Admin && ["1", "2", "3", "4", "5"].includes(choice)) {
-        console.log("This check feature will be added in a later branch.");
+      if (user.role === UserRole.Admin && choice === "4") {
+        await this.detectionScreens.runSelectedCheck();
+        return true;
+      }
+
+      if (user.role !== UserRole.Admin && choice === "1") {
+        await this.detectionScreens.runCheck(InputType.Email);
+        return true;
+      }
+      if (user.role !== UserRole.Admin && choice === "2") {
+        await this.detectionScreens.runCheck(InputType.Message);
+        return true;
+      }
+      if (user.role !== UserRole.Admin && choice === "3") {
+        await this.detectionScreens.runCheck(InputType.Phone);
+        return true;
+      }
+      if (user.role !== UserRole.Admin && choice === "4") {
+        await this.detectionScreens.runCheck(InputType.Url);
+        return true;
+      }
+      if (user.role !== UserRole.Admin && choice === "5") {
+        await this.detectionScreens.runCheck(InputType.PaymentId);
         return true;
       }
 
