@@ -25,7 +25,7 @@ export function findLookalikeMatch(
     const labels = normalizedDomain.split(".");
     for (const label of labels) {
       for (const part of label.split(/[-_]/)) {
-        if (isCloseToBrand(part, brand)) {
+        if (part === brand || isCloseToBrand(part, brand)) {
           return { part, brand };
         }
       }
