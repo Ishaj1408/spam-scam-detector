@@ -1,15 +1,16 @@
 import { SchemaInitializer } from "../repositories/SchemaInitializer";
 import { SqliteDatabase } from "../repositories/SqliteDatabase";
 import { AuthService } from "../services/AuthService";
+import { DetectionService } from "../services/DetectionService";
 import { EmailCheckService } from "../services/EmailCheckService";
 import { MessageCheckService } from "../services/MessageCheckService";
+import { NotificationService } from "../services/NotificationService";
 import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { PhoneCheckService } from "../services/PhoneCheckService";
+import { ReportService } from "../services/ReportService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { SessionService } from "../services/SessionService";
 import { ExplanationService } from "../services/ExplanationService";
-import { NotificationService } from "../services/NotificationService";
-import { ReportService } from "../services/ReportService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
 import { AuthScreens } from "./AuthScreens";
@@ -18,8 +19,8 @@ import { DetectionScreens } from "./DetectionScreens";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PaymentIdCheckScreens } from "./PaymentIdCheckScreens";
-import { ReportScreens } from "./ReportScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
+import { ReportScreens } from "./ReportScreens";
 import { RoleMenu } from "./RoleMenu";
 import { SourceListScreens } from "./SourceListScreens";
 import { UrlCheckScreens } from "./UrlCheckScreens";
@@ -32,6 +33,7 @@ export class ConsoleApp {
     private readonly sessions: SessionService,
     private readonly userManagement: UserManagementService,
     private readonly sourceLists: SourceListService,
+    private readonly detectionService: DetectionService,
     private readonly emailCheckService: EmailCheckService,
     private readonly messageCheckService: MessageCheckService,
     private readonly phoneCheckService: PhoneCheckService,
