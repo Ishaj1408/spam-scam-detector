@@ -4,19 +4,27 @@ import { CheckInput } from "../../models/CheckInput";
 import { InputType } from "../../models/InputType";
 import { LookupResult } from "../../models/LookupResult";
 import { RuleHit } from "../../models/RuleHit";
-import { extractUrlHost } from "../../utils/TextExtractors";
+import { extractUrlHost, extractUrls } from "../../utils/TextExtractors";
 
 abstract class UrlRule implements IDetectionRule {
   public abstract readonly id: string;
 
   public appliesTo(inputType: InputType): boolean {
-    return inputType === InputType.Url;
+    return inputType === InputType.Url || inputType === InputType.Email;
   }
 
   public abstract evaluate(input: CheckInput): LookupResult<RuleHit>;
 
-  protected hostOf(input: CheckInput): string {
-    return extractUrlHost(input.url);
+  protected urlsOf(input: CheckInput): string[] {
+    if (input.inputType === InputType.Url) {
+      return input.url.trim() === "" ? [] : [input.url];
+    }
+
+    return extractUrls(`${input.subject} ${input.body}`);
+  }
+
+  protected hostOf(url: string): string {
+    return extractUrlHost(url);
   }
 }
 
@@ -28,14 +36,16 @@ export class IpBasedUrlRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.hostOf(input);
-    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      const host = this.hostOf(url);
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+        return LookupResult.hit(
+          new RuleHit(this.id, "IP-based URL", this.config.weights.ipBasedUrl, host)
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(this.id, "IP-based URL", this.config.weights.ipBasedUrl, host)
-    );
+    return LookupResult.miss();
   }
 }
 
@@ -47,15 +57,17 @@ export class SuspiciousTldRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.hostOf(input);
-    const tld = host.split(".").pop() ?? "";
-    if (!this.config.suspiciousTlds.includes(tld)) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      const host = this.hostOf(url);
+      const tld = host.split(".").pop() ?? "";
+      if (this.config.suspiciousTlds.includes(tld)) {
+        return LookupResult.hit(
+          new RuleHit(this.id, "Suspicious TLD", this.config.weights.suspiciousTld, tld)
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(this.id, "Suspicious TLD", this.config.weights.suspiciousTld, tld)
-    );
+    return LookupResult.miss();
   }
 }
 
@@ -67,18 +79,20 @@ export class InsecureHttpRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    if (!input.url.toLowerCase().startsWith("http://")) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      if (url.toLowerCase().startsWith("http://")) {
+        return LookupResult.hit(
+          new RuleHit(
+            this.id,
+            "Insecure HTTP URL",
+            this.config.weights.insecureHttp,
+            url
+          )
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(
-        this.id,
-        "Insecure HTTP URL",
-        this.config.weights.insecureHttp,
-        input.url
-      )
-    );
+    return LookupResult.miss();
   }
 }
 
@@ -90,19 +104,21 @@ export class ExcessiveSubdomainRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.hostOf(input);
-    const subdomainCount = Math.max(host.split(".").length - 2, 0);
-    if (subdomainCount <= this.config.maxSubdomains) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      const host = this.hostOf(url);
+      const subdomainCount = Math.max(host.split(".").length - 2, 0);
+      if (subdomainCount > this.config.maxSubdomains) {
+        return LookupResult.hit(
+          new RuleHit(
+            this.id,
+            "Excessive subdomains",
+            this.config.weights.excessiveSubdomains,
+            host
+          )
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(
-        this.id,
-        "Excessive subdomains",
-        this.config.weights.excessiveSubdomains,
-        host
-      )
-    );
+    return LookupResult.miss();
   }
 }

@@ -6,6 +6,7 @@ import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepos
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
 import { AuthService } from "./services/AuthService";
 import { DetectionService } from "./services/DetectionService";
+import { EmailCheckService } from "./services/EmailCheckService";
 import { SessionService } from "./services/SessionService";
 import { SourceListService } from "./services/SourceListService";
 import { UserManagementService } from "./services/UserManagementService";
@@ -34,6 +35,7 @@ async function startApplication(): Promise<void> {
     sourceLists,
     sessions
   );
+  const emailCheckService = new EmailCheckService(detectionService, sessions);
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
@@ -41,7 +43,8 @@ async function startApplication(): Promise<void> {
     sessions,
     userManagement,
     sourceLists,
-    detectionService
+    detectionService,
+    emailCheckService
   );
 
   await consoleApp.start();

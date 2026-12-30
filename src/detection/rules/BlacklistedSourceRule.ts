@@ -7,7 +7,11 @@ import { LookupResult } from "../../models/LookupResult";
 import { RuleHit } from "../../models/RuleHit";
 import { SourceMatchStatus } from "../../models/SourceMatchStatus";
 import { SourceType } from "../../models/SourceType";
-import { extractEmailDomain } from "../../utils/TextExtractors";
+import {
+  extractEmailDomain,
+  extractUrlHost,
+  extractUrls,
+} from "../../utils/TextExtractors";
 
 export class BlacklistedSourceRule implements IDetectionRule {
   public readonly id = "blacklisted-source";
@@ -39,8 +43,23 @@ export class BlacklistedSourceRule implements IDetectionRule {
 
   private findBlacklistedValue(input: CheckInput): string {
     if (input.inputType === InputType.Email) {
-      return this.match(SourceType.Email, input.sender) ||
+      const senderMatch =
+        this.match(SourceType.Email, input.sender) ||
         this.match(SourceType.Domain, extractEmailDomain(input.sender));
+      if (senderMatch !== "") {
+        return senderMatch;
+      }
+
+      for (const url of extractUrls(`${input.subject} ${input.body}`)) {
+        const urlMatch =
+          this.match(SourceType.Url, url) ||
+          this.match(SourceType.Domain, extractUrlHost(url));
+        if (urlMatch !== "") {
+          return urlMatch;
+        }
+      }
+
+      return "";
     }
     if (input.inputType === InputType.Phone) {
       return this.match(SourceType.Phone, input.phoneNumber);
