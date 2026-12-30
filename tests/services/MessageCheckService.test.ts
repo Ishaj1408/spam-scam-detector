@@ -14,7 +14,12 @@ describe("MessageCheckService", () => {
   beforeEach(() => {
     context = new AuthTestContext();
     messageCheckService = new MessageCheckService(
-      new DetectionService(loadRuleConfig(), context.sourceLists, context.sessions),
+      new DetectionService(
+        loadRuleConfig(),
+        context.sourceLists,
+        context.reportCounts,
+        context.sessions
+      ),
       context.sessions
     );
     context.authService.login("admin@spamscam.local", "Admin1234");

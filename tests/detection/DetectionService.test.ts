@@ -16,6 +16,7 @@ describe("DetectionService", () => {
     detectionService = new DetectionService(
       loadRuleConfig(),
       context.sourceLists,
+      context.reportCounts,
       context.sessions
     );
     context.authService.login("admin@spamscam.local", "Admin1234");
@@ -101,7 +102,7 @@ describe("DetectionService", () => {
       new CheckInput(InputType.Phone, "", "", "", [], "+91 90000 00000")
     );
 
-    expect(result.triggeredRules[0].ruleName).toBe("Blacklisted source");
+    expect(result.triggeredRules[0].ruleName).toBe("Blacklisted number");
     expect(result.score).toBeGreaterThanOrEqual(70);
     expect(result.verdict).toBe(Verdict.Spam);
   });

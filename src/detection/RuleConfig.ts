@@ -24,6 +24,10 @@ export interface RuleWeights {
   excessiveSubdomains: number;
   suspiciousPaymentId: number;
   invalidPhone: number;
+  reportedSource: number;
+  reportBurst: number;
+  unusualCountryCode: number;
+  riskyPhonePattern: number;
 }
 
 export interface RuleConfig {
@@ -42,6 +46,11 @@ export interface RuleConfig {
   riskyExtensions: string[];
   paymentIdKeywords: string[];
   maxSubdomains: number;
+  reportCountThreshold: number;
+  reportBurstThreshold: number;
+  reportWindowHours: number;
+  allowedCountryCodes: string[];
+  premiumPhonePrefixes: string[];
 }
 
 export function loadRuleConfig(
@@ -88,10 +97,20 @@ function validateRuleConfig(config: RuleConfig): RuleConfig {
     "excessiveSubdomains",
     "suspiciousPaymentId",
     "invalidPhone",
+    "reportedSource",
+    "reportBurst",
+    "unusualCountryCode",
+    "riskyPhonePattern",
   ];
   for (const weightKey of weightKeys) {
     assertScore(config.weights?.[weightKey], weightKey);
   }
+
+  assertNonNegativeInteger(config.reportCountThreshold, "reportCountThreshold");
+  assertNonNegativeInteger(config.reportBurstThreshold, "reportBurstThreshold");
+  assertNonNegativeInteger(config.reportWindowHours, "reportWindowHours");
+  assertStringList(config.allowedCountryCodes, "allowedCountryCodes");
+  assertStringList(config.premiumPhonePrefixes, "premiumPhonePrefixes");
 
   return config;
 }
@@ -99,5 +118,17 @@ function validateRuleConfig(config: RuleConfig): RuleConfig {
 function assertScore(value: number | undefined, name: string): void {
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 100) {
     throw new AppError(`Detection setting ${name} must be an integer from 0 to 100.`);
+  }
+}
+
+function assertNonNegativeInteger(value: number | undefined, name: string): void {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new AppError(`Detection setting ${name} must be a non-negative integer.`);
+  }
+}
+
+function assertStringList(value: string[] | undefined, name: string): void {
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
+    throw new AppError(`Detection setting ${name} must be a list of strings.`);
   }
 }

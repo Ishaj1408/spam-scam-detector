@@ -1,15 +1,8 @@
-const PHONE_PATTERN = /^\+?[\d\s-]+$/;
+import { isValidPhoneFormat } from "./PhoneValidators";
+
 const PAYMENT_ID_PATTERN = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/;
 
-export function isValidPhoneFormat(phoneNumber: string): boolean {
-  const trimmed = phoneNumber.trim();
-  if (!PHONE_PATTERN.test(trimmed)) {
-    return false;
-  }
-
-  const digitCount = trimmed.replace(/\D/g, "").length;
-  return digitCount >= 10 && digitCount <= 15;
-}
+export { isValidPhoneFormat };
 
 export function isValidUrlFormat(value: string): boolean {
   const trimmedValue = value.trim();
