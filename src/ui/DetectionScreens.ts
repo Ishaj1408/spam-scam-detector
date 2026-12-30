@@ -1,15 +1,13 @@
 import { CheckInput } from "../models/CheckInput";
 import { InputType } from "../models/InputType";
 import { DetectionService } from "../services/DetectionService";
-import {
-  isValidPaymentIdFormat,
-  isValidUrlFormat,
-} from "../utils/CheckValidators";
+import { isValidPaymentIdFormat } from "../utils/CheckValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { EmailCheckScreens } from "./EmailCheckScreens";
 import { MessageCheckScreens } from "./MessageCheckScreens";
 import { PhoneCheckScreens } from "./PhoneCheckScreens";
 import { ResultPrinter } from "./ResultPrinter";
+import { UrlCheckScreens } from "./UrlCheckScreens";
 
 export class DetectionScreens {
   public constructor(
@@ -18,6 +16,7 @@ export class DetectionScreens {
     private readonly emailCheckScreens: EmailCheckScreens,
     private readonly messageCheckScreens: MessageCheckScreens,
     private readonly phoneCheckScreens: PhoneCheckScreens,
+    private readonly urlCheckScreens: UrlCheckScreens,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -37,7 +36,12 @@ export class DetectionScreens {
       return;
     }
 
-    const input = await this.readInput(inputType);
+    if (inputType === InputType.Url) {
+      await this.urlCheckScreens.checkUrl();
+      return;
+    }
+
+    const input = await this.readPaymentId();
     const result = this.detectionService.detect(input);
     this.resultPrinter.print(result);
   }
@@ -58,16 +62,7 @@ export class DetectionScreens {
     await this.runCheck(inputType);
   }
 
-  private async readInput(inputType: InputType): Promise<CheckInput> {
-    if (inputType === InputType.Url) {
-      const url = await this.readValidValue(
-        "Enter URL: ",
-        isValidUrlFormat,
-        "URL must start with http:// or https:// and include a valid domain."
-      );
-      return new CheckInput(InputType.Url, "", "", "", [], "", url);
-    }
-
+  private async readPaymentId(): Promise<CheckInput> {
     const paymentId = await this.readValidValue(
       "Enter Payment ID: ",
       isValidPaymentIdFormat,

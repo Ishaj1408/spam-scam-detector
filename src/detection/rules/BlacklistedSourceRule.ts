@@ -12,6 +12,7 @@ import {
   extractPhoneNumbers,
   extractUrlHost,
   extractUrls,
+  hostAndParentDomains,
 } from "../../utils/TextExtractors";
 
 export class BlacklistedSourceRule implements IDetectionRule {
@@ -54,7 +55,7 @@ export class BlacklistedSourceRule implements IDetectionRule {
       for (const url of extractUrls(`${input.subject} ${input.body}`)) {
         const urlMatch =
           this.match(SourceType.Url, url) ||
-          this.match(SourceType.Domain, extractUrlHost(url));
+          this.matchHostDomains(extractUrlHost(url));
         if (urlMatch !== "") {
           return urlMatch;
         }
@@ -66,7 +67,10 @@ export class BlacklistedSourceRule implements IDetectionRule {
       return this.match(SourceType.Phone, input.phoneNumber);
     }
     if (input.inputType === InputType.Url) {
-      return this.match(SourceType.Url, input.url);
+      return (
+        this.match(SourceType.Url, input.url) ||
+        this.matchHostDomains(extractUrlHost(input.url))
+      );
     }
     if (input.inputType === InputType.PaymentId) {
       return this.match(SourceType.PaymentId, input.paymentId);
@@ -91,7 +95,7 @@ export class BlacklistedSourceRule implements IDetectionRule {
         return urlMatch;
       }
 
-      const domainMatch = this.match(SourceType.Domain, extractUrlHost(url));
+      const domainMatch = this.matchHostDomains(extractUrlHost(url));
       if (domainMatch !== "") {
         return domainMatch;
       }
@@ -101,9 +105,25 @@ export class BlacklistedSourceRule implements IDetectionRule {
   }
 
   private ruleName(input: CheckInput): string {
-    return input.inputType === InputType.Phone
-      ? "Blacklisted number"
-      : "Blacklisted source";
+    if (input.inputType === InputType.Phone) {
+      return "Blacklisted number";
+    }
+    if (input.inputType === InputType.Url) {
+      return "Blacklisted URL";
+    }
+
+    return "Blacklisted source";
+  }
+
+  private matchHostDomains(host: string): string {
+    for (const domain of hostAndParentDomains(host)) {
+      const domainMatch = this.match(SourceType.Domain, domain);
+      if (domainMatch !== "") {
+        return domainMatch;
+      }
+    }
+
+    return "";
   }
 
   private match(sourceType: SourceType, value: string): string {

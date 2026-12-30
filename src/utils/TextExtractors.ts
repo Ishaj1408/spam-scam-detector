@@ -53,6 +53,21 @@ export function extractUrlHost(url: string): string {
   }
 }
 
+export function hostAndParentDomains(host: string): string[] {
+  const labels = host
+    .trim()
+    .toLowerCase()
+    .split(".")
+    .filter((label) => label !== "");
+  const domains: string[] = [];
+
+  for (let index = 0; index < labels.length - 1; index += 1) {
+    domains.push(labels.slice(index).join("."));
+  }
+
+  return domains;
+}
+
 export function containsKeyword(text: string, keywords: string[]): boolean {
   const normalizedText = text.toLowerCase();
   return keywords.some((keyword) => matchesWholeKeyword(normalizedText, keyword));

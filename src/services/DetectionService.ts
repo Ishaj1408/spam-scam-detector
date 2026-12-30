@@ -10,7 +10,11 @@ import { RuleHit } from "../models/RuleHit";
 import { SourceMatchStatus } from "../models/SourceMatchStatus";
 import { SourceType } from "../models/SourceType";
 import { Verdict } from "../models/Verdict";
-import { extractEmailDomain } from "../utils/TextExtractors";
+import {
+  extractEmailDomain,
+  extractUrlHost,
+  hostAndParentDomains,
+} from "../utils/TextExtractors";
 import { SessionService } from "./SessionService";
 
 export class DetectionService {
@@ -57,7 +61,7 @@ export class DetectionService {
   }
 
   private isBlacklisted(input: CheckInput): boolean {
-    return this.primarySources(input).some(
+    return this.blacklistCandidates(input).some(
       (source) =>
         this.sourceLookup.checkSource(source.sourceType, source.value) ===
         SourceMatchStatus.Blacklisted
@@ -72,12 +76,32 @@ export class DetectionService {
     );
   }
 
+  private blacklistCandidates(
+    input: CheckInput
+  ): Array<{ sourceType: SourceType; value: string }> {
+    const candidates = this.primarySources(input);
+    if (input.inputType === InputType.Url) {
+      for (const domain of hostAndParentDomains(extractUrlHost(input.url))) {
+        candidates.push({ sourceType: SourceType.Domain, value: domain });
+      }
+    }
+
+    return candidates;
+  }
+
   private whitelistCandidates(
     input: CheckInput
   ): Array<{ sourceType: SourceType; value: string }> {
     const candidates = this.primarySources(input);
     if (input.inputType === InputType.Email) {
       const domain = extractEmailDomain(input.sender);
+      if (domain !== "") {
+        candidates.push({ sourceType: SourceType.Domain, value: domain });
+      }
+    }
+
+    if (input.inputType === InputType.Url) {
+      const domain = extractUrlHost(input.url);
       if (domain !== "") {
         candidates.push({ sourceType: SourceType.Domain, value: domain });
       }
