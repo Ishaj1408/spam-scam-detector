@@ -36,16 +36,16 @@ export class IpBasedUrlRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.urlsOf(input)
-      .map((url) => this.hostOf(url))
-      .find((value) => /^\d{1,3}(\.\d{1,3}){3}$/.test(value));
-    if (!host) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      const host = this.hostOf(url);
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+        return LookupResult.hit(
+          new RuleHit(this.id, "IP-based URL", this.config.weights.ipBasedUrl, host)
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(this.id, "IP-based URL", this.config.weights.ipBasedUrl, host)
-    );
+    return LookupResult.miss();
   }
 }
 
@@ -57,16 +57,17 @@ export class SuspiciousTldRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const tld = this.urlsOf(input)
-      .map((url) => this.hostOf(url).split(".").pop() ?? "")
-      .find((value) => this.config.suspiciousTlds.includes(value));
-    if (!tld) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      const host = this.hostOf(url);
+      const tld = host.split(".").pop() ?? "";
+      if (this.config.suspiciousTlds.includes(tld)) {
+        return LookupResult.hit(
+          new RuleHit(this.id, "Suspicious TLD", this.config.weights.suspiciousTld, tld)
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(this.id, "Suspicious TLD", this.config.weights.suspiciousTld, tld)
-    );
+    return LookupResult.miss();
   }
 }
 
@@ -78,21 +79,20 @@ export class InsecureHttpRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const insecureUrl = this.urlsOf(input).find((url) =>
-      url.toLowerCase().startsWith("http://")
-    );
-    if (!insecureUrl) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      if (url.toLowerCase().startsWith("http://")) {
+        return LookupResult.hit(
+          new RuleHit(
+            this.id,
+            "Insecure HTTP URL",
+            this.config.weights.insecureHttp,
+            url
+          )
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(
-        this.id,
-        "Insecure HTTP URL",
-        this.config.weights.insecureHttp,
-        insecureUrl
-      )
-    );
+    return LookupResult.miss();
   }
 }
 
@@ -104,20 +104,21 @@ export class ExcessiveSubdomainRule extends UrlRule {
   }
 
   public evaluate(input: CheckInput): LookupResult<RuleHit> {
-    const host = this.urlsOf(input)
-      .map((url) => this.hostOf(url))
-      .find((value) => Math.max(value.split(".").length - 2, 0) > this.config.maxSubdomains);
-    if (!host) {
-      return LookupResult.miss();
+    for (const url of this.urlsOf(input)) {
+      const host = this.hostOf(url);
+      const subdomainCount = Math.max(host.split(".").length - 2, 0);
+      if (subdomainCount > this.config.maxSubdomains) {
+        return LookupResult.hit(
+          new RuleHit(
+            this.id,
+            "Excessive subdomains",
+            this.config.weights.excessiveSubdomains,
+            host
+          )
+        );
+      }
     }
 
-    return LookupResult.hit(
-      new RuleHit(
-        this.id,
-        "Excessive subdomains",
-        this.config.weights.excessiveSubdomains,
-        host
-      )
-    );
+    return LookupResult.miss();
   }
 }

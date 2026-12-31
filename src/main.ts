@@ -130,6 +130,7 @@ async function startApplication(): Promise<void> {
     sessions,
     userManagement,
     sourceLists,
+    detectionService,
     emailCheckService,
     messageCheckService,
     phoneCheckService,
