@@ -21,13 +21,13 @@ import { AuthTestContext } from "../helpers/AuthTestContext";
 import { FakeAiService } from "../helpers/FakeAiService";
 
 class ScriptedPrompt implements ConsolePrompt {
-  public constructor(private readonly answers: string[]) {}
+  public constructor(private readonly answers: string[]) { }
 
   public async ask(): Promise<string> {
     return this.answers.shift() ?? "3";
   }
 
-  public close(): void {}
+  public close(): void { }
 
   public hasEnded(): boolean {
     return false;
@@ -87,14 +87,16 @@ function createConsoleApp(
       ruleConfig.reportDuplicateWindowHours,
       () => context.now,
       notificationService,
-      ruleConfig.reportCountThreshold
+      ruleConfig.reportCountThreshold,
+      context.auditService
     ),
     notificationService,
     explanationService,
     new CheckHistoryService(
       context.detectionChecks,
       context.sessions,
-      () => context.now
+      () => context.now,
+      context.auditService
     ),
     new AnalyticsService(
       context.detectionChecks,
@@ -102,8 +104,10 @@ function createConsoleApp(
       context.sessions,
       undefined,
       "data/exports-test",
-      () => context.now
-    )
+      () => context.now,
+      context.auditService
+    ),
+    context.auditService
   );
 }
 
@@ -488,6 +492,32 @@ describe("ConsoleApp", () => {
 
       expect(logSpy).toHaveBeenCalledWith("10. Check History");
       expect(logSpy).toHaveBeenCalledWith("--- Check History ---");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
+  });
+
+  it("lets an admin view audit logs", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "admin@spamscam.local",
+      "Admin1234",
+      "7",
+      "9",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await consoleApp.start();
+
+      expect(logSpy).toHaveBeenCalledWith("7. Audit Logs");
+      expect(logSpy).toHaveBeenCalledWith("--- Audit Logs ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        expect.stringContaining("LOGIN")
+      );
     } finally {
       logSpy.mockRestore();
       context.close();

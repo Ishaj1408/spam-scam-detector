@@ -1,6 +1,7 @@
 import { AppConfig } from "../../src/config/AppConfig";
 import { SchemaInitializer } from "../../src/repositories/SchemaInitializer";
 import { SqliteDatabase } from "../../src/repositories/SqliteDatabase";
+import { SqliteAuditLogRepository } from "../../src/repositories/SqliteAuditLogRepository";
 import { SqliteDetectionCheckRepository } from "../../src/repositories/SqliteDetectionCheckRepository";
 import { SqliteNotificationRepository } from "../../src/repositories/SqliteNotificationRepository";
 import { SqliteReportAnalyticsRepository } from "../../src/repositories/SqliteReportAnalyticsRepository";
@@ -8,6 +9,7 @@ import { SqliteReportCountRepository } from "../../src/repositories/SqliteReport
 import { SqliteScamReportRepository } from "../../src/repositories/SqliteScamReportRepository";
 import { SqliteSourceListRepository } from "../../src/repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "../../src/repositories/SqliteUserRepository";
+import { AuditService } from "../../src/services/AuditService";
 import { AuthService } from "../../src/services/AuthService";
 import { SessionService } from "../../src/services/SessionService";
 import { SourceListService } from "../../src/services/SourceListService";
@@ -26,6 +28,8 @@ export class AuthTestContext {
   public readonly notifications: SqliteNotificationRepository;
   public readonly detectionChecks: SqliteDetectionCheckRepository;
   public readonly reportAnalytics: SqliteReportAnalyticsRepository;
+  public readonly auditLogs: SqliteAuditLogRepository;
+  public readonly auditService: AuditService;
   public now: Date;
 
   public constructor() {
@@ -35,6 +39,12 @@ export class AuthTestContext {
     new SchemaInitializer(this.database).initialize();
     this.users = new SqliteUserRepository(this.database);
     this.sessions = new SessionService(15, () => this.now);
+    this.auditLogs = new SqliteAuditLogRepository(this.database);
+    this.auditService = new AuditService(
+      this.auditLogs,
+      this.sessions,
+      () => this.now
+    );
     const config = AppConfig.load({
       DATABASE_PATH: ":memory:",
       ADMIN_EMAIL: "admin@spamscam.local",
@@ -45,13 +55,19 @@ export class AuthTestContext {
       new PasswordHasher(),
       this.sessions,
       config,
-      () => this.now
+      () => this.now,
+      this.auditService
     );
-    this.userManagement = new UserManagementService(this.users, this.sessions);
+    this.userManagement = new UserManagementService(
+      this.users,
+      this.sessions,
+      this.auditService
+    );
     this.sourceLists = new SourceListService(
       new SqliteSourceListRepository(this.database),
       this.sessions,
-      () => this.now
+      () => this.now,
+      this.auditService
     );
     this.reportCounts = new SqliteReportCountRepository(this.database);
     this.scamReports = new SqliteScamReportRepository(this.database);

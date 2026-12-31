@@ -9,6 +9,8 @@ import {
 } from "../repositories/DetectionCheckRepository";
 import { ReportAnalyticsRepository } from "../repositories/ReportAnalyticsRepository";
 import { CsvExporter } from "../utils/CsvExporter";
+import { AuditAction } from "../models/AuditAction";
+import { AuditService } from "./AuditService";
 import { SessionService } from "./SessionService";
 
 export class AnalyticsService {
@@ -18,7 +20,8 @@ export class AnalyticsService {
     private readonly sessions: SessionService,
     private readonly csvExporter: CsvExporter = new CsvExporter(),
     private readonly exportDirectory = path.join("data", "exports"),
-    private readonly clock: () => Date = () => new Date()
+    private readonly clock: () => Date = () => new Date(),
+    private readonly audit?: AuditService
   ) {}
 
   public mostReportedSources(): AnalyticsRow[] {
@@ -82,7 +85,13 @@ export class AnalyticsService {
     this.assertCanViewAnalytics();
     const stamp = this.clock().toISOString().slice(0, 10);
     const filePath = path.join(this.exportDirectory, `${reportName}-${stamp}.csv`);
-    return this.csvExporter.write(filePath, ["label", "count", "detail"], rows);
+    const exportedPath = this.csvExporter.write(
+      filePath,
+      ["label", "count", "detail"],
+      rows
+    );
+    this.audit?.record(AuditAction.AnalyticsExport, reportName, exportedPath);
+    return exportedPath;
   }
 
   public emptyFilters(): CheckFilters {

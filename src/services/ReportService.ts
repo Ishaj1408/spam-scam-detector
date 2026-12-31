@@ -8,6 +8,8 @@ import { ScamReportRepository } from "../repositories/ScamReportRepository";
 import { SqliteDatabase } from "../repositories/SqliteDatabase";
 import { isReportableSourceType, isValidReportValue } from "../utils/ReportValidators";
 import { normalizeSourceValue } from "../utils/SourceNormalizer";
+import { AuditAction } from "../models/AuditAction";
+import { AuditService } from "./AuditService";
 import { NotificationService } from "./NotificationService";
 import { SessionService } from "./SessionService";
 import { SourceListService } from "./SourceListService";
@@ -22,7 +24,8 @@ export class ReportService {
     private readonly duplicateWindowHours: number,
     private readonly clock: () => Date = () => new Date(),
     private readonly notifications?: NotificationService,
-    private readonly reportCountThreshold = 3
+    private readonly reportCountThreshold = 3,
+    private readonly audit?: AuditService
   ) {}
 
   public submit(request: ReportRequest): ScamReport {
@@ -62,6 +65,11 @@ export class ReportService {
         this.notifications?.notifyReportThreshold(report, reportCount)
       );
     }
+    this.audit?.record(
+      AuditAction.ReportSubmit,
+      report.id,
+      `${report.sourceType} ${report.value}`
+    );
     return report;
   }
 
@@ -92,6 +100,7 @@ export class ReportService {
     });
     this.notifySafely(() => this.notifications?.notifyReportStatus(confirmed));
     this.notifySafely(() => this.notifications?.notifyBlacklistUpdate(confirmed));
+    this.audit?.record(AuditAction.ReportConfirm, confirmed.id, "Report confirmed");
     return confirmed;
   }
 
@@ -100,6 +109,7 @@ export class ReportService {
     const report = this.requirePendingReport(reportId);
     const rejected = this.review(report, ReportStatus.Rejected, reviewer.id);
     this.notifySafely(() => this.notifications?.notifyReportStatus(rejected));
+    this.audit?.record(AuditAction.ReportReject, rejected.id, "Report rejected");
     return rejected;
   }
 

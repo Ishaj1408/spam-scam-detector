@@ -2,12 +2,15 @@ import { AppError } from "../errors/AppError";
 import { UserAccount, UserProfile } from "../models/UserAccount";
 import { UserRole } from "../models/UserRole";
 import { UserRepository } from "../repositories/UserRepository";
+import { AuditAction } from "../models/AuditAction";
+import { AuditService } from "./AuditService";
 import { SessionService } from "./SessionService";
 
 export class UserManagementService {
   public constructor(
     private readonly users: UserRepository,
-    private readonly sessions: SessionService
+    private readonly sessions: SessionService,
+    private readonly audit?: AuditService
   ) {}
 
   public listUsers(): UserProfile[] {
@@ -40,6 +43,11 @@ export class UserManagementService {
       user.createdAt
     );
     this.users.update(updatedUser);
+    this.audit?.record(
+      AuditAction.RoleChange,
+      updatedUser.id,
+      `Role changed to ${role}`
+    );
     return updatedUser.toProfile();
   }
 

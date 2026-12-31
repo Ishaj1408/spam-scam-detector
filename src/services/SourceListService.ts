@@ -6,13 +6,16 @@ import { SourceType } from "../models/SourceType";
 import { UserRole } from "../models/UserRole";
 import { SourceListRepository } from "../repositories/SourceListRepository";
 import { normalizeSourceValue } from "../utils/SourceNormalizer";
+import { AuditAction } from "../models/AuditAction";
+import { AuditService } from "./AuditService";
 import { SessionService } from "./SessionService";
 
 export class SourceListService {
   public constructor(
     private readonly sourceLists: SourceListRepository,
     private readonly sessions: SessionService,
-    private readonly clock: () => Date = () => new Date()
+    private readonly clock: () => Date = () => new Date(),
+    private readonly audit?: AuditService
   ) {}
 
   public addEntry(
@@ -37,6 +40,11 @@ export class SourceListService {
       this.clock().toISOString()
     );
     this.sourceLists.save(entry);
+    this.audit?.record(
+      AuditAction.ListAdd,
+      entry.id,
+      `${entry.listKind} ${entry.sourceType} ${entry.value}`
+    );
     return entry;
   }
 
@@ -50,6 +58,7 @@ export class SourceListService {
     }
 
     this.sourceLists.deleteById(entryId);
+    this.audit?.record(AuditAction.ListRemove, entryId, `${listKind} entry removed`);
   }
 
   public listEntries(listKind: ListKind): SourceListEntry[] {
@@ -79,16 +88,20 @@ export class SourceListService {
       );
     }
 
-    this.sourceLists.save(
-      new SourceListEntry(
-        this.sourceLists.nextEntryId(),
-        ListKind.Blacklist,
-        sourceType,
-        normalizedValue,
-        reason.trim() === "" ? "No reason provided" : reason.trim(),
-        currentUser.id,
-        this.clock().toISOString()
-      )
+    const entry = new SourceListEntry(
+      this.sourceLists.nextEntryId(),
+      ListKind.Blacklist,
+      sourceType,
+      normalizedValue,
+      reason.trim() === "" ? "No reason provided" : reason.trim(),
+      currentUser.id,
+      this.clock().toISOString()
+    );
+    this.sourceLists.save(entry);
+    this.audit?.record(
+      AuditAction.ListAdd,
+      entry.id,
+      `${entry.listKind} ${entry.sourceType} ${entry.value}`
     );
   }
 
