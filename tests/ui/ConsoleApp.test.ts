@@ -72,6 +72,7 @@ function createConsoleApp(
     context.sessions,
     context.userManagement,
     context.sourceLists,
+    detectionService,
     new EmailCheckService(detectionService, context.sessions),
     new MessageCheckService(detectionService, context.sessions),
     new PhoneCheckService(detectionService, context.sessions),
