@@ -47,7 +47,10 @@ export class DetectionEngine {
     if (score <= this.thresholds.safeMaxScore) {
       return Verdict.Safe;
     }
-    if (score <= this.thresholds.suspiciousMaxScore) {
+    if (
+      score <= this.thresholds.suspiciousMaxScore ||
+      score < this.thresholds.scamMinScore
+    ) {
       return Verdict.Suspicious;
     }
     if (score < this.thresholds.scamMinScore + 15) {

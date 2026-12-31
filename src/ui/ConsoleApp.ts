@@ -13,11 +13,14 @@ import { SessionService } from "../services/SessionService";
 import { AnalyticsService } from "../services/AnalyticsService";
 import { AuditService } from "../services/AuditService";
 import { CheckHistoryService } from "../services/CheckHistoryService";
+import { RuntimeSettings } from "../config/RuntimeSettings";
+import { AdminConfigService } from "../services/AdminConfigService";
 import { DashboardService } from "../services/DashboardService";
 import { ExplanationService } from "../services/ExplanationService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
 import { AnalyticsScreens } from "./AnalyticsScreens";
+import { AdminConfigScreens } from "./AdminConfigScreens";
 import { AuditScreens } from "./AuditScreens";
 import { AuthScreens } from "./AuthScreens";
 import { CheckHistoryScreens } from "./CheckHistoryScreens";
@@ -53,12 +56,15 @@ export class ConsoleApp {
     private readonly checkHistoryService: CheckHistoryService,
     private readonly analyticsService: AnalyticsService,
     private readonly auditService: AuditService,
-    private readonly dashboardService: DashboardService
+    private readonly dashboardService: DashboardService,
+    private readonly runtimeSettings: RuntimeSettings,
+    private readonly adminConfigService: AdminConfigService
   ) {}
 
   public async start(): Promise<void> {
     this.database.open();
     new SchemaInitializer(this.database).initialize();
+    this.runtimeSettings.load();
     this.authService.ensureDefaultAdmin();
 
     const authScreens = new AuthScreens(this.prompt, this.authService);
@@ -119,7 +125,8 @@ export class ConsoleApp {
       reportScreens,
       analyticsScreens,
       new CheckHistoryScreens(this.checkHistoryService),
-      new AuditScreens(this.auditService)
+      new AuditScreens(this.auditService),
+      new AdminConfigScreens(this.prompt, this.adminConfigService)
     );
 
     let keepRunning = true;

@@ -45,5 +45,26 @@
   "pendingReviewDays": 2,
   "maxAiScoreAdjustment": 20,
   "allowedCountryCodes": ["1", "44", "61", "91", "971"],
-  "premiumPhonePrefixes": ["1900", "44909"]
+  "premiumPhonePrefixes": ["1900", "44909"],
+  "enabledRules": {
+    "blacklisted-source": true,
+    "lookalike-domain": true,
+    "shortened-url": true,
+    "attachment-risk": true,
+    "invalid-phone": true,
+    "reported-source": true,
+    "report-burst": true,
+    "unusual-country-code": true,
+    "risky-phone-pattern": true,
+    "payment-id-pattern": true,
+    "ip-based-url": true,
+    "suspicious-tld": true,
+    "insecure-http": true,
+    "excessive-subdomains": true,
+    "urgency-language": true,
+    "threat-language": true,
+    "lottery-language": true,
+    "otp-request": true,
+    "impersonation": true
+  }
 }

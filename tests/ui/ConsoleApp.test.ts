@@ -1,7 +1,11 @@
+import { AppConfig } from "../../src/config/AppConfig";
+import { RuntimeSettings } from "../../src/config/RuntimeSettings";
 import { loadRuleConfig } from "../../src/detection/RuleConfig";
 import { ListKind } from "../../src/models/ListKind";
 import { SourceType } from "../../src/models/SourceType";
 import { UserRole } from "../../src/models/UserRole";
+import { SqliteAdminSettingsRepository } from "../../src/repositories/SqliteAdminSettingsRepository";
+import { AdminConfigService } from "../../src/services/AdminConfigService";
 import { AnalyticsService } from "../../src/services/AnalyticsService";
 import { CheckHistoryService } from "../../src/services/CheckHistoryService";
 import { DashboardService } from "../../src/services/DashboardService";
@@ -49,8 +53,18 @@ function createConsoleApp(
     () => context.now
   );
   const ruleConfig = loadRuleConfig();
-  const detectionService = new DetectionService(
+  const runtimeSettings = new RuntimeSettings(
     ruleConfig,
+    AppConfig.load({
+      DATABASE_PATH: ":memory:",
+      ADMIN_EMAIL: "admin@spamscam.local",
+      ADMIN_PASSWORD: "Admin1234",
+    }),
+    new SqliteAdminSettingsRepository(context.database)
+  );
+  runtimeSettings.load();
+  const detectionService = new DetectionService(
+    runtimeSettings.ruleConfig,
     context.sourceLists,
     context.reportCounts,
     context.sessions,
@@ -122,6 +136,12 @@ function createConsoleApp(
       analyticsService,
       ruleConfig.pendingReviewDays,
       () => context.now
+    ),
+    runtimeSettings,
+    new AdminConfigService(
+      runtimeSettings,
+      context.sessions,
+      context.auditService
     )
   );
 }
@@ -157,7 +177,7 @@ describe("ConsoleApp", () => {
       "Your account is suspended",
       "Click http://bit.ly/x9Kd to verify now or lose access.",
       "",
-      "9",
+      "10",
       "3",
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
@@ -527,7 +547,7 @@ describe("ConsoleApp", () => {
       "admin@spamscam.local",
       "Admin1234",
       "7",
-      "9",
+      "10",
       "3",
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
@@ -583,7 +603,7 @@ describe("ConsoleApp", () => {
       "1",
       "admin@spamscam.local",
       "Admin1234",
-      "9",
+      "10",
       "3",
     ]);
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
@@ -596,6 +616,59 @@ describe("ConsoleApp", () => {
       expect(logSpy).toHaveBeenCalledWith("High-risk detections today");
       expect(logSpy).toHaveBeenCalledWith("Newly blacklisted sources");
       expect(logSpy).toHaveBeenCalledWith("Top scam categories this week");
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
+  });
+
+  it("lets an admin view detection rules from admin config", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "admin@spamscam.local",
+      "Admin1234",
+      "8",
+      "1",
+      "10",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await consoleApp.start();
+
+      expect(logSpy).toHaveBeenCalledWith("8. Admin Config");
+      expect(logSpy).toHaveBeenCalledWith("--- Admin Config ---");
+      expect(logSpy).toHaveBeenCalledWith(
+        "lookalike-domain | Look-alike domain | ENABLED | 30"
+      );
+    } finally {
+      logSpy.mockRestore();
+      context.close();
+    }
+  });
+
+  it("rejects a blank rule weight in admin config", async () => {
+    const context = new AuthTestContext();
+    const consoleApp = createConsoleApp(context, [
+      "1",
+      "admin@spamscam.local",
+      "Admin1234",
+      "8",
+      "3",
+      "lookalike-domain",
+      "",
+      "10",
+      "3",
+    ]);
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await consoleApp.start();
+
+      expect(logSpy).toHaveBeenCalledWith("Rule weight is required.");
+      expect(logSpy).not.toHaveBeenCalledWith("lookalike-domain weight is now 0.");
     } finally {
       logSpy.mockRestore();
       context.close();

@@ -29,7 +29,10 @@ export class DetectorFactory {
   ) {}
 
   public createRules(inputType: InputType): IDetectionRule[] {
-    return this.createAllRules().filter((rule) => rule.appliesTo(inputType));
+    return this.createAllRules().filter(
+      (rule) =>
+        rule.appliesTo(inputType) && this.config.enabledRules[rule.id] !== false
+    );
   }
 
   private createAllRules(): IDetectionRule[] {
