@@ -26,13 +26,13 @@ import { AuthTestContext } from "../helpers/AuthTestContext";
 import { FakeAiService } from "../helpers/FakeAiService";
 
 class ScriptedPrompt implements ConsolePrompt {
-  public constructor(private readonly answers: string[]) {}
+  public constructor(private readonly answers: string[]) { }
 
   public async ask(): Promise<string> {
     return this.answers.shift() ?? "3";
   }
 
-  public close(): void {}
+  public close(): void { }
 
   public hasEnded(): boolean {
     return false;
@@ -115,6 +115,7 @@ function createConsoleApp(
     context.sessions,
     context.userManagement,
     context.sourceLists,
+    detectionService,
     new EmailCheckService(detectionService, context.sessions),
     new MessageCheckService(detectionService, context.sessions),
     new PhoneCheckService(detectionService, context.sessions),
