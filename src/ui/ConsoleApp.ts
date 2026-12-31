@@ -10,6 +10,7 @@ import { PhoneCheckService } from "../services/PhoneCheckService";
 import { ReportService } from "../services/ReportService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { SessionService } from "../services/SessionService";
+import { ExplanationService } from "../services/ExplanationService";
 import { SourceListService } from "../services/SourceListService";
 import { UserManagementService } from "../services/UserManagementService";
 import { AuthScreens } from "./AuthScreens";
@@ -39,7 +40,8 @@ export class ConsoleApp {
     private readonly urlCheckService: UrlCheckService,
     private readonly paymentIdCheckService: PaymentIdCheckService,
     private readonly reportService: ReportService,
-    private readonly notificationService: NotificationService
+    private readonly notificationService: NotificationService,
+    private readonly explanationService: ExplanationService
   ) {}
 
   public async start(): Promise<void> {
@@ -50,23 +52,33 @@ export class ConsoleApp {
     const authScreens = new AuthScreens(this.prompt, this.authService);
     const emailCheckScreens = new EmailCheckScreens(
       this.prompt,
-      this.emailCheckService
+      this.emailCheckService,
+      this.explanationService
     );
     const messageCheckScreens = new MessageCheckScreens(
       this.prompt,
-      this.messageCheckService
+      this.messageCheckService,
+      this.explanationService
     );
     const phoneCheckScreens = new PhoneCheckScreens(
       this.prompt,
-      this.phoneCheckService
+      this.phoneCheckService,
+      this.explanationService
     );
     const urlCheckScreens = new UrlCheckScreens(
       this.prompt,
-      this.urlCheckService
+      this.urlCheckService,
+      this.explanationService
     );
     const paymentIdCheckScreens = new PaymentIdCheckScreens(
       this.prompt,
-      this.paymentIdCheckService
+      this.paymentIdCheckService,
+      this.explanationService
+    );
+    const reportScreens = new ReportScreens(
+      this.prompt,
+      this.reportService,
+      this.explanationService
     );
     const roleMenu = new RoleMenu(
       this.prompt,
@@ -82,7 +94,7 @@ export class ConsoleApp {
         urlCheckScreens,
         paymentIdCheckScreens
       ),
-      new ReportScreens(this.prompt, this.reportService)
+      reportScreens
     );
 
     let keepRunning = true;

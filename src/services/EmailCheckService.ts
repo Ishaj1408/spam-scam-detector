@@ -18,14 +18,16 @@ export class EmailCheckService {
     this.sessions.requireUser();
     this.assertValidRequest(request);
 
-    return this.detectionService.detect(
-      new CheckInput(
-        InputType.Email,
-        request.sender.trim(),
-        request.subject.trim(),
-        request.body.trim(),
-        request.attachmentNames
-      )
+    return this.detectionService.detect(this.toCheckInput(request));
+  }
+
+  public toCheckInput(request: EmailCheckRequest): CheckInput {
+    return new CheckInput(
+      InputType.Email,
+      request.sender.trim(),
+      request.subject.trim(),
+      request.body.trim(),
+      request.attachmentNames
     );
   }
 

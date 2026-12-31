@@ -17,8 +17,17 @@ export class PhoneCheckService {
     this.sessions.requireUser();
     this.assertValidRequest(request);
 
-    return this.detectionService.detect(
-      new CheckInput(InputType.Phone, "", "", "", [], request.phoneNumber.trim())
+    return this.detectionService.detect(this.toCheckInput(request));
+  }
+
+  public toCheckInput(request: PhoneCheckRequest): CheckInput {
+    return new CheckInput(
+      InputType.Phone,
+      "",
+      "",
+      "",
+      [],
+      request.phoneNumber.trim()
     );
   }
 

@@ -1,4 +1,6 @@
+import { CheckOutcome } from "../models/CheckOutcome";
 import { MessageCheckRequest } from "../models/MessageCheckRequest";
+import { ExplanationService } from "../services/ExplanationService";
 import { MessageCheckService } from "../services/MessageCheckService";
 import { ConsolePrompt } from "./ConsolePrompt";
 import { ResultPrinter } from "./ResultPrinter";
@@ -7,6 +9,7 @@ export class MessageCheckScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
     private readonly messageCheckService: MessageCheckService,
+    private readonly explanationService: ExplanationService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -23,7 +26,11 @@ export class MessageCheckScreens {
       this.messageCheckService.extractLinks(request),
       this.messageCheckService.extractNumbers(request)
     );
-    this.resultPrinter.print(result);
+    const analysis = await this.explanationService.explainCheck(
+      this.messageCheckService.toCheckInput(request),
+      result
+    );
+    this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 
   private printExtractedValues(links: string[], numbers: string[]): void {

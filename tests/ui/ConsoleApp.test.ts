@@ -2,6 +2,7 @@ import { loadRuleConfig } from "../../src/detection/RuleConfig";
 import { ListKind } from "../../src/models/ListKind";
 import { SourceType } from "../../src/models/SourceType";
 import { DetectionService } from "../../src/services/DetectionService";
+import { ExplanationService } from "../../src/services/ExplanationService";
 import { EmailCheckService } from "../../src/services/EmailCheckService";
 import { MessageCheckService } from "../../src/services/MessageCheckService";
 import { PaymentIdCheckService } from "../../src/services/PaymentIdCheckService";
@@ -14,6 +15,7 @@ import { UrlCheckService } from "../../src/services/UrlCheckService";
 import { ConsoleApp } from "../../src/ui/ConsoleApp";
 import { ConsolePrompt } from "../../src/ui/ConsolePrompt";
 import { AuthTestContext } from "../helpers/AuthTestContext";
+import { FakeAiService } from "../helpers/FakeAiService";
 
 class ScriptedPrompt implements ConsolePrompt {
   public constructor(private readonly answers: string[]) {}
@@ -42,11 +44,21 @@ function createConsoleApp(
     loadRuleConfig().pendingReviewDays,
     () => context.now
   );
+  const ruleConfig = loadRuleConfig();
   const detectionService = new DetectionService(
-    loadRuleConfig(),
+    ruleConfig,
     context.sourceLists,
     context.reportCounts,
     context.sessions,
+    notificationService
+  );
+  const aiService = new FakeAiService();
+  aiService.fail = true;
+  const explanationService = new ExplanationService(
+    aiService,
+    context.sessions,
+    ruleConfig.thresholds,
+    ruleConfig.maxAiScoreAdjustment,
     notificationService
   );
 
@@ -69,12 +81,13 @@ function createConsoleApp(
       context.sourceLists,
       context.sessions,
       context.database,
-      loadRuleConfig().reportDuplicateWindowHours,
+      ruleConfig.reportDuplicateWindowHours,
       () => context.now,
       notificationService,
-      loadRuleConfig().reportCountThreshold
+      ruleConfig.reportCountThreshold
     ),
-    notificationService
+    notificationService,
+    explanationService
   );
 }
 
@@ -129,6 +142,11 @@ describe("ConsoleApp", () => {
       expect(logSpy).toHaveBeenCalledWith("[+20] Urgency language");
       expect(logSpy).toHaveBeenCalledWith("[+13] Account threat wording");
       expect(logSpy).toHaveBeenCalledWith("5 rule(s) triggered. Score 98.");
+      expect(logSpy).toHaveBeenCalledWith(
+        "AI assistant unavailable. Showing rule-based results."
+      );
+      expect(logSpy).toHaveBeenCalledWith("AI Explanation:");
+      expect(logSpy).toHaveBeenCalledWith("--- AI Review Assistant ---");
     } finally {
       logSpy.mockRestore();
       context.close();

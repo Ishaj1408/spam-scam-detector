@@ -51,6 +51,7 @@ export interface RuleConfig {
   reportWindowHours: number;
   reportDuplicateWindowHours: number;
   pendingReviewDays: number;
+  maxAiScoreAdjustment: number;
   allowedCountryCodes: string[];
   premiumPhonePrefixes: string[];
 }
@@ -116,6 +117,7 @@ function validateRuleConfig(config: RuleConfig): RuleConfig {
     "reportDuplicateWindowHours"
   );
   assertNonNegativeInteger(config.pendingReviewDays, "pendingReviewDays");
+  assertScore(config.maxAiScoreAdjustment, "maxAiScoreAdjustment");
   assertStringList(config.allowedCountryCodes, "allowedCountryCodes");
   assertStringList(config.premiumPhonePrefixes, "premiumPhonePrefixes");
 

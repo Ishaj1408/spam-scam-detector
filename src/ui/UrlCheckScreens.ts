@@ -1,4 +1,6 @@
+import { CheckOutcome } from "../models/CheckOutcome";
 import { UrlCheckRequest } from "../models/UrlCheckRequest";
+import { ExplanationService } from "../services/ExplanationService";
 import { UrlCheckService } from "../services/UrlCheckService";
 import { isValidUrlFormat } from "../utils/UrlValidators";
 import { ConsolePrompt } from "./ConsolePrompt";
@@ -8,6 +10,7 @@ export class UrlCheckScreens {
   public constructor(
     private readonly prompt: ConsolePrompt,
     private readonly urlCheckService: UrlCheckService,
+    private readonly explanationService: ExplanationService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -18,8 +21,13 @@ export class UrlCheckScreens {
       return;
     }
 
-    const result = this.urlCheckService.check(new UrlCheckRequest(url));
-    this.resultPrinter.print(result);
+    const request = new UrlCheckRequest(url);
+    const result = this.urlCheckService.check(request);
+    const analysis = await this.explanationService.explainCheck(
+      this.urlCheckService.toCheckInput(request),
+      result
+    );
+    this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 
   private async readValidUrl(): Promise<string> {

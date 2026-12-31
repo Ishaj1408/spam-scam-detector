@@ -17,9 +17,11 @@ export class UrlCheckService {
     this.sessions.requireUser();
     this.assertValidRequest(request);
 
-    return this.detectionService.detect(
-      new CheckInput(InputType.Url, "", "", "", [], "", request.url.trim())
-    );
+    return this.detectionService.detect(this.toCheckInput(request));
+  }
+
+  public toCheckInput(request: UrlCheckRequest): CheckInput {
+    return new CheckInput(InputType.Url, "", "", "", [], "", request.url.trim());
   }
 
   private assertValidRequest(request: UrlCheckRequest): void {

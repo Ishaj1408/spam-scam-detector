@@ -2,7 +2,7 @@
 
 Console-based backend application that checks emails, messages, phone numbers, URLs, and payment IDs for spam and scam risk.
 
-This repository is built one feature at a time. The current branch is Notifications: high-risk alerts, report updates, pending-review reminders, and blacklist notices in a console inbox and a metadata-only log file.
+This repository is built one feature at a time. The current branch is the AI assistant: verdict explanations, scam categories, recommended actions, borderline second opinions, and analyst review support.
 
 ## Requirements
 
@@ -19,6 +19,8 @@ copy .env.example .env
 On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
 API keys stay in `.env` and are never hard-coded.
+
+When Gemini or Groq is configured, check text and report details are sent to that provider for an explanation. OTP-like codes in the message body are redacted before they are sent. If the provider is unavailable, the app keeps the rule-based result.
 
 On first start, the app creates a default admin from `.env`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first run. Keep the real password in `.env` only.
 
@@ -42,7 +44,7 @@ Main menu:
 2. Sign Up
 3. Exit
 
-After login, unread notifications are shown, then users and analysts can check content and open Reports. Analysts and admins can confirm or reject pending reports. Each check prints a score, verdict, and triggered rules.
+After login, unread notifications are shown, then users and analysts can check content and open Reports. Each check prints a score, verdict, triggered rules, and an AI explanation. If the AI provider is unavailable, the app keeps the rule-based result. Analysts and admins can confirm or reject pending reports after seeing AI review advice.
 
 | Score | Verdict |
 | --- | --- |
@@ -75,4 +77,4 @@ data/               SQLite database and sample data
 
 ## Current status
 
-Notifications are complete. The next feature is the AI assistant.
+The AI assistant is complete. The next feature is Analytics.
