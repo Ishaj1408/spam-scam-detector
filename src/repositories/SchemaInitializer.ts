@@ -57,6 +57,25 @@ export class SchemaInitializer {
         reviewed_at TEXT NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS detection_checks (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        input_type TEXT NOT NULL,
+        source_value TEXT NOT NULL,
+        domain TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        verdict TEXT NOT NULL,
+        category TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS detection_rule_hits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        check_id TEXT NOT NULL,
+        rule_name TEXT NOT NULL,
+        points INTEGER NOT NULL
+      );
+
       CREATE TABLE IF NOT EXISTS notifications (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id TEXT NOT NULL,
@@ -99,6 +118,14 @@ export class SchemaInitializer {
       .prepare(
         `INSERT OR IGNORE INTO id_counters (name, next_value)
          VALUES ('scam_report', 1001)`
+      )
+      .run();
+
+    this.database
+      .getConnection()
+      .prepare(
+        `INSERT OR IGNORE INTO id_counters (name, next_value)
+         VALUES ('detection_check', 1001)`
       )
       .run();
   }

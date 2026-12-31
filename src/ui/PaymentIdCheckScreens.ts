@@ -1,5 +1,6 @@
 import { CheckOutcome } from "../models/CheckOutcome";
 import { PaymentIdCheckRequest } from "../models/PaymentIdCheckRequest";
+import { CheckHistoryService } from "../services/CheckHistoryService";
 import { ExplanationService } from "../services/ExplanationService";
 import { PaymentIdCheckService } from "../services/PaymentIdCheckService";
 import { isValidPaymentIdFormat } from "../utils/PaymentIdValidators";
@@ -11,6 +12,7 @@ export class PaymentIdCheckScreens {
     private readonly prompt: ConsolePrompt,
     private readonly paymentIdCheckService: PaymentIdCheckService,
     private readonly explanationService: ExplanationService,
+    private readonly checkHistory: CheckHistoryService,
     private readonly resultPrinter: ResultPrinter = new ResultPrinter()
   ) {}
 
@@ -23,10 +25,9 @@ export class PaymentIdCheckScreens {
 
     const request = new PaymentIdCheckRequest(paymentId);
     const result = this.paymentIdCheckService.check(request);
-    const analysis = await this.explanationService.explainCheck(
-      this.paymentIdCheckService.toCheckInput(request),
-      result
-    );
+    const input = this.paymentIdCheckService.toCheckInput(request);
+    const analysis = await this.explanationService.explainCheck(input, result);
+    this.checkHistory.record(input, result, analysis);
     this.resultPrinter.print(new CheckOutcome(result, analysis));
   }
 

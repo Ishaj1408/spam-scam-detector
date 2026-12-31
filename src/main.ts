@@ -3,12 +3,16 @@ import { AppConfig } from "./config/AppConfig";
 import { loadRuleConfig } from "./detection/RuleConfig";
 import { AppError } from "./errors/AppError";
 import { SqliteDatabase } from "./repositories/SqliteDatabase";
+import { SqliteDetectionCheckRepository } from "./repositories/SqliteDetectionCheckRepository";
+import { SqliteReportAnalyticsRepository } from "./repositories/SqliteReportAnalyticsRepository";
 import { SqliteNotificationRepository } from "./repositories/SqliteNotificationRepository";
 import { SqliteReportCountRepository } from "./repositories/SqliteReportCountRepository";
 import { SqliteScamReportRepository } from "./repositories/SqliteScamReportRepository";
 import { SqliteSourceListRepository } from "./repositories/SqliteSourceListRepository";
 import { SqliteUserRepository } from "./repositories/SqliteUserRepository";
+import { AnalyticsService } from "./services/AnalyticsService";
 import { AuthService } from "./services/AuthService";
+import { CheckHistoryService } from "./services/CheckHistoryService";
 import { DetectionService } from "./services/DetectionService";
 import { ExplanationService } from "./services/ExplanationService";
 import { EmailCheckService } from "./services/EmailCheckService";
@@ -92,6 +96,13 @@ async function startApplication(): Promise<void> {
     detectionService,
     sessions
   );
+  const detectionChecks = new SqliteDetectionCheckRepository(database);
+  const checkHistoryService = new CheckHistoryService(detectionChecks, sessions);
+  const analyticsService = new AnalyticsService(
+    detectionChecks,
+    new SqliteReportAnalyticsRepository(database),
+    sessions
+  );
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
@@ -107,7 +118,9 @@ async function startApplication(): Promise<void> {
     paymentIdCheckService,
     reportService,
     notificationService,
-    explanationService
+    explanationService,
+    checkHistoryService,
+    analyticsService
   );
 
   await consoleApp.start();

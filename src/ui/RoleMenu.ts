@@ -7,6 +7,8 @@ import { AuthService } from "../services/AuthService";
 import { SessionService } from "../services/SessionService";
 import { UserManagementService } from "../services/UserManagementService";
 import { ConsolePrompt } from "./ConsolePrompt";
+import { AnalyticsScreens } from "./AnalyticsScreens";
+import { CheckHistoryScreens } from "./CheckHistoryScreens";
 import { DetectionScreens } from "./DetectionScreens";
 import { ReportScreens } from "./ReportScreens";
 import { SourceListScreens } from "./SourceListScreens";
@@ -19,7 +21,9 @@ export class RoleMenu {
     private readonly userManagement: UserManagementService,
     private readonly sourceListScreens: SourceListScreens,
     private readonly detectionScreens: DetectionScreens,
-    private readonly reportScreens: ReportScreens
+    private readonly reportScreens: ReportScreens,
+    private readonly analyticsScreens: AnalyticsScreens,
+    private readonly checkHistoryScreens: CheckHistoryScreens
   ) {}
 
   public async show(user: UserProfile): Promise<void> {
@@ -56,6 +60,7 @@ export class RoleMenu {
       console.log("3. Manage Whitelist");
       console.log("4. Run Detection");
       console.log("5. Review Reports");
+      console.log("6. Analytics");
     } else {
       console.log("1. Check Email");
       console.log("2. Check Message");
@@ -65,11 +70,16 @@ export class RoleMenu {
       console.log("6. Reports");
       if (role === UserRole.Analyst) {
         console.log("7. Blacklist");
+      } else {
+        console.log("7. Check History");
       }
     }
 
     console.log("8. View Profile");
     console.log("9. Logout");
+    if (role === UserRole.Analyst) {
+      console.log("10. Check History");
+    }
   }
 
   private async handleChoice(choice: string, user: UserProfile): Promise<boolean> {
@@ -110,8 +120,21 @@ export class RoleMenu {
         return true;
       }
 
+      if (user.role === UserRole.Admin && choice === "6") {
+        await this.analyticsScreens.open();
+        return true;
+      }
+
       if (user.role === UserRole.Analyst && choice === "7") {
         await this.sourceListScreens.manageAnalystBlacklist();
+        return true;
+      }
+
+      if (
+        (user.role === UserRole.User && choice === "7") ||
+        (user.role === UserRole.Analyst && choice === "10")
+      ) {
+        this.checkHistoryScreens.showOwnHistory();
         return true;
       }
 
