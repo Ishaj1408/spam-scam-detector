@@ -15,6 +15,7 @@ import { AnalyticsService } from "./services/AnalyticsService";
 import { AuditService } from "./services/AuditService";
 import { AuthService } from "./services/AuthService";
 import { CheckHistoryService } from "./services/CheckHistoryService";
+import { DashboardService } from "./services/DashboardService";
 import { DetectionService } from "./services/DetectionService";
 import { ExplanationService } from "./services/ExplanationService";
 import { EmailCheckService } from "./services/EmailCheckService";
@@ -123,6 +124,15 @@ async function startApplication(): Promise<void> {
     () => new Date(),
     auditService
   );
+  const dashboardService = new DashboardService(
+    sessions,
+    checkHistoryService,
+    reportService,
+    notificationService,
+    sourceLists,
+    analyticsService,
+    ruleConfig.pendingReviewDays
+  );
   const consoleApp = new ConsoleApp(
     database,
     new ReadlinePrompt(),
@@ -141,7 +151,8 @@ async function startApplication(): Promise<void> {
     explanationService,
     checkHistoryService,
     analyticsService,
-    auditService
+    auditService,
+    dashboardService
   );
 
   await consoleApp.start();

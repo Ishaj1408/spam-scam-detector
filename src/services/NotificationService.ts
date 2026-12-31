@@ -111,13 +111,21 @@ export class NotificationService {
     }
   }
 
-  public showUnreadForCurrentUser(): void {
+  public unreadForCurrentUser(): InboxNotification[] {
     const user = this.sessions.requireUser();
     if (user.role === UserRole.Admin || user.role === UserRole.Analyst) {
       this.raisePendingReminders();
     }
 
-    const unread = this.notifications.listUnread(user.id);
+    return this.notifications.listUnread(user.id);
+  }
+
+  public markCurrentUserRead(): void {
+    this.notifications.markAllRead(this.sessions.requireUser().id);
+  }
+
+  public showUnreadForCurrentUser(): void {
+    const unread = this.unreadForCurrentUser();
     if (unread.length === 0) {
       return;
     }
@@ -126,7 +134,7 @@ export class NotificationService {
     for (const notification of unread) {
       console.log(this.format(notification));
     }
-    this.notifications.markAllRead(user.id);
+    this.markCurrentUserRead();
   }
 
   private notifyReviewers(
